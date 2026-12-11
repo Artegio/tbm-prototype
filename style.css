@@ -142,8 +142,9 @@ p, h1, h2 { font-weight: inherit; }
 .hero-bottom { position: relative; padding: 0 var(--pad) 24px; display: flex; flex-direction: column; gap: 24px; }
 .hero-title { font-size: 28px; line-height: 1; letter-spacing: -.84px; font-weight: 800; }
 .search {
-  position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%;
-  background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px 16px 16px;
+  /* как поле на экране поиска: плюс слева, за ним плейсхолдер */
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
+  background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px 16px 16px;
   font-size: 16px; line-height: 1; letter-spacing: -.32px;
 }
 .search-ph { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
