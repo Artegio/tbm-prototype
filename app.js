@@ -87,11 +87,35 @@
   addEventListener('popstate', () => { if (device.dataset.screen === 'main') goHome(); });
 
   // ---------- main screen interactions ----------
-  // chips: one active per group
-  $$('.chips').forEach(group => group.addEventListener('click', e => {
-    const chip = e.target.closest('.chip'); if (!chip) return;
-    $$('.chip', group).forEach(c => c.classList.toggle('active', c === chip));
-  }));
+  // iOS Safari включает :active (отклик на нажатие) только если на странице есть touchstart-обработчик
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
+  // chips: one active per group. Тёмная «пилюля» переезжает к выбранному чипсу.
+  $$('.chips').forEach(group => {
+    const ind = document.createElement('span');
+    ind.className = 'chip-ind'; ind.setAttribute('aria-hidden', 'true');
+    group.prepend(ind); group.classList.add('has-ind');
+    const place = (instant) => {
+      const a = $('.chip.active', group);
+      ind.classList.toggle('instant', !!instant);
+      ind.style.opacity = a ? 1 : 0;
+      if (a) { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; }
+      if (instant) { void ind.offsetWidth; ind.classList.remove('instant'); }
+    };
+    place(true);
+    if (document.fonts) document.fonts.ready.then(() => place(true));
+    addEventListener('resize', () => place(true));
+    group.addEventListener('click', e => {
+      const chip = e.target.closest('.chip'); if (!chip) return;
+      const first = !$('.chip.active', group);
+      $$('.chip', group).forEach(c => c.classList.toggle('active', c === chip));
+      if (first) { place(true); ind.style.opacity = 0; void ind.offsetWidth; ind.style.opacity = 1; } else place(false);
+      // выбранный чипс у края мягко доезжает в видимую область
+      const l = chip.offsetLeft - 24, r = chip.offsetLeft + chip.offsetWidth + 24 - group.clientWidth;
+      if (l < group.scrollLeft) group.scrollTo({ left: l, behavior: 'smooth' });
+      else if (r > group.scrollLeft) group.scrollTo({ left: r, behavior: 'smooth' });
+    });
+  });
 
   // snackbar
   const snack = $('#snack'); let snackT;
@@ -105,11 +129,11 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-cart]');
     if (b) {
-      if (b.classList.contains('added')) { bump(b); toast('Товар уже в корзине'); return; }
+      if (b.classList.contains('added')) { toast('Товар уже в корзине'); return; }
       cart++;
       b.classList.add('added');
       if (!b.querySelector('.bc-a')) b.textContent = 'В корзине';
-      $$('.badge').forEach(x => { const was = x.hidden; x.hidden = false; if (!was) bump(x); else x.classList.add('pop'); });
+      $$('.badge').forEach(x => { const was = x.hidden; x.hidden = false; if (!was) bump(x); else { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); } });
       toast('Товар добавлен в корзину');
       return;
     }

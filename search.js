@@ -9,7 +9,7 @@
   const fakekb = $('#fakekb'), allRes = $('#allRes');
   const VIEWS = ['recent', 'suggest', 'results', 'empty'];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OUT = 'cubic-bezier(.2,.8,.2,1)';
+  const OUT = 'cubic-bezier(.32,.72,0,1)'; // = --ease в style.css
 
   // ---------- данные ----------
   const IMG = 'img/search/';
@@ -114,7 +114,7 @@
       if (ref !== n) box.insertBefore(n, ref);
       prev = n; i++;
     });
-    old.forEach(n => { n.classList.add('out'); setTimeout(() => n.remove(), 170); });
+    old.forEach(n => { n.classList.add('out'); setTimeout(() => n.remove(), 160); });
   }
 
   // ---------- экраны ----------
@@ -174,7 +174,7 @@
     allShown = want;
     clearTimeout(syncAllRes.t);
     if (want) { allRes.hidden = false; void allRes.offsetWidth; requestAnimationFrame(() => allRes.classList.add('show')); }
-    else { allRes.classList.remove('show'); syncAllRes.t = setTimeout(() => { if (!allShown) allRes.hidden = true; }, 320); }
+    else { allRes.classList.remove('show'); syncAllRes.t = setTimeout(() => { if (!allShown) allRes.hidden = true; }, 200); }
   }
 
   // что показывать, пока человек печатает
@@ -207,11 +207,15 @@
     const sk = [skeleton(), skeleton()]; sk.forEach(s => box.appendChild(s)); stagger(sk, 1);
     setTimeout(() => {
       if (token !== S.token || S.view !== 'results') return;
+      sk.forEach(x => x.classList.add('out'));
+    }, reduce ? 0 : 560);
+    setTimeout(() => {
+      if (token !== S.token || S.view !== 'results') return;
       box.innerHTML = '';
       const cards = sorted(res.products).map(full);
       cards.forEach(c => box.appendChild(c));
       stagger(cards);
-    }, reduce ? 0 : 620);
+    }, reduce ? 0 : 700);
   }
 
   // сортировка: меню + плавная перестановка карточек (FLIP)
@@ -229,7 +233,7 @@
     sortBtn.setAttribute('aria-expanded', open);
     clearTimeout(toggleMenu.t);
     if (open) { sortMenu.classList.remove('closing'); sortMenu.hidden = false; }
-    else { sortMenu.classList.add('closing'); toggleMenu.t = setTimeout(() => { sortMenu.hidden = true; sortMenu.classList.remove('closing'); }, 160); }
+    else { sortMenu.classList.add('closing'); toggleMenu.t = setTimeout(() => { sortMenu.hidden = true; sortMenu.classList.remove('closing'); }, 170); }
   }
   sortBtn.addEventListener('click', () => toggleMenu());
   sortMenu.addEventListener('click', e => {
@@ -242,7 +246,7 @@
     const k = desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
     cards.forEach((c, i) => {
       const dy = (first.get(c) - c.getBoundingClientRect().top) / k;
-      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: OUT, delay: i * 25 });
+      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 480, easing: OUT });
     });
   });
   document.addEventListener('pointerdown', e => { if (!sortMenu.hidden && !e.target.closest('.sortwrap')) toggleMenu(false); });
@@ -304,7 +308,7 @@
       S.recent = S.recent.filter(q => q !== li.dataset.q);
       li.classList.add('gone');
       if (!S.recent.length) setTimeout(() => { $('#recentSec').hidden = true; }, 280);
-      setTimeout(() => li.remove(), 340);
+      setTimeout(() => li.remove(), 440);
     } else if (e.target.closest('.srow-main')) commit(li.dataset.q);
   });
   $('#emptyTry').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (b) commit(b.dataset.try); });
@@ -336,10 +340,10 @@
     device.dataset.screen = 'search';
     setView('recent');
     input.focus({ preventScroll: true });
-    const f = fly(from, 460);
+    const f = fly(from, 500);
     if (!reduce) { const a = f.run(false); a.finished.then(() => a.cancel()).catch(() => {}); }
     if (!standalone) { history.pushState({ s: 'search' }, ''); S.pushed = true; }
-    setTimeout(() => { search.classList.remove('opening'); S.busy = false; }, 480);
+    setTimeout(() => { search.classList.remove('opening'); S.busy = false; }, 520);
   }
 
   function closeNow() {
@@ -354,9 +358,9 @@
     const from = heroField();
     if (reduce) { closeNow(); return; }
     // если фокус вернулся на главную — поле летит обратно в строку поиска на главной
-    const f = fly(from, 360); f.run(true);
+    const f = fly(from, 380); f.run(true);
     search.classList.add('closing');
-    setTimeout(closeNow, 330);
+    setTimeout(closeNow, 340);
   }
   function cancel() {
     if (S.pushed) { S.pushed = false; history.back(); }   // popstate закроет экран
