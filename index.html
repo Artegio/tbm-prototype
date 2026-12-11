@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ТБМ Онлайн — прототип</title>
+<meta name="theme-color" content="#00A8BD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ТБМ">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="device">
+
+  <!-- Fake iOS status bar: only shown in the desktop phone frame. On a real phone the system one is used. -->
+  <div class="statusbar" aria-hidden="true">
+    <span class="sb-time" id="sbTime">9:41</span>
+    <span class="sb-island"></span>
+    <svg class="sb-icons" width="77" height="13" viewBox="0 0 77 13"><g fill="currentColor"><rect x="0" y="8" width="3.2" height="4.5" rx="1"/><rect x="4.8" y="5.8" width="3.2" height="6.7" rx="1"/><rect x="9.6" y="3.4" width="3.2" height="9.1" rx="1"/><rect x="14.4" y="1" width="3.2" height="11.5" rx="1"/><path d="M31.5 3.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 31.5 1.5c-2.8 0-5.3 1.1-7.2 2.9l1.2 1.2a8.4 8.4 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4Zm0 3.4c.5 0 .9.2 1.2.5l-1.2 1.2-1.2-1.2c.3-.3.7-.5 1.2-.5Z"/><rect x="46.5" y="1" width="25" height="11.5" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="48.5" y="3" width="21" height="7.5" rx="2"/><path d="M73.5 4.6v4.3c.9-.3 1.5-1.2 1.5-2.15s-.6-1.85-1.5-2.15Z" fill-opacity=".45"/></g></svg>
+  </div>
+
+  <!-- 1. Phone home screen (mock from Figma «Examples/Home Screen») -->
+  <section class="screen" id="home">
+    <div class="hs" id="hs">
+      <img class="hs-bg" src="img/homescreen.webp" alt="" draggable="false">
+      <button class="hs-app" id="appIcon" aria-label="Открыть ТБМ Онлайн">
+        <span class="hs-icon"><img src="img/ic/logo-white.svg" alt=""></span>
+        <span class="hs-label">ТБМ Онлайн</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Splash -->
+  <section class="screen" id="splash">
+    <div class="logo" id="logo" aria-label="ТБМ">
+      <svg class="logo-house" width="108.722" height="60.656" viewBox="0 0 108.722 60.656" overflow="hidden">
+        <defs><filter id="sweepBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.86"/></filter></defs>
+        <path class="house" fill="#fff" fill-rule="evenodd" d="M76.439 0H68.2662C65.4438 0.05847 63.562 1.7541 62.7977 3.80055L49.5674 40.2274H57.2116C59.9165 40.2274 62.2683 38.8241 63.0914 36.3099L70.383 16.7809L81.0257 45.9575H26.0471L42.6877 0H40.7473C37.5721 0 35.808 1.98798 35.2201 3.68361L18.4031 49.8165C16.9331 53.9094 20.0495 57.3004 23.7539 57.4174H88.9047C93.3739 57.4174 95.8432 53.3247 94.2557 49.1149L76.439 0ZM38.8656 40.2274C41.3941 40.2859 43.9813 38.5902 44.8045 36.1345L58.0347 0H53.0366C50.273 0 48.0386 1.81257 47.3918 4.03443L34.1616 40.2274H38.8656Z"/>
+        <g class="sweep"><path filter="url(#sweepBlur)" fill="#fff" fill-opacity=".82" d="M154.5 -15.4502H156.789L111.012 76.1054H108.723L154.5 -15.4502Z"/></g>
+      </svg>
+      <span class="letter l-t"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M4.52754 74.6078C4.05713 74.5496 2.76352 74.9587 2.05791 76.713L-0.000106812 81.7412H11.1132V102.966H22.5793V81.7412H31.2818V74.6078H4.52754Z"/></svg></span></span>
+      <span class="letter l-b"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M53.6832 85.249H45.0983V81.8578H59.2107C61.9743 81.7408 63.2087 76.7127 64.2674 74.6074H36.3959C34.9846 74.4905 34.0438 75.251 33.8086 76.7127V102.907H52.566C62.915 102.907 65.3843 98.4632 65.3843 94.312C65.4436 89.6342 62.2094 85.249 53.6832 85.249ZM49.5672 96.8263H45.0395V91.3886H49.3907C52.0368 91.3886 53.154 92.6164 53.154 94.2538C53.0952 96.0076 51.8604 96.8263 49.5672 96.8263Z"/></svg></span></span>
+      <span class="letter l-m"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M101.607 74.608H96.2563H96.1975C94.7276 74.608 93.7277 75.3685 93.2576 76.7133L89.4353 87.3549V74.5498H82.3794H77.0284H76.9696C75.4997 74.5498 74.5003 75.3098 74.0297 76.6545L64.5039 102.791H69.6199C71.2661 102.791 72.4423 102.206 73.0298 100.744L78.087 86.4774V102.849H88.9648C90.6115 102.849 91.7877 102.148 92.3752 100.744L97.3737 86.6531V102.791H108.722V74.5498L101.607 74.608Z"/></svg></span></span>
+    </div>
+  </section>
+
+  <!-- 3. Main («Главная · целиком») -->
+  <section class="screen" id="main">
+    <div class="scroll" id="mainScroll">
+
+      <header class="hero" id="hero">
+        <div class="hero-bg"><span class="hero-teal"></span><img class="hero-photo" src="img/hero.webp" alt="" draggable="false"></div>
+        <div class="hero-progress"><i class="on"></i><i></i><i></i></div>
+        <div class="hero-top">
+          <button class="firm" data-todo>
+            <span class="firm-name">ИП Прохоров А. В. <img src="img/ic/chev-down-white.svg" alt="" width="10" height="6"></span>
+            <span class="firm-city">г. Петропавловск-Камчатский</span>
+          </button>
+          <button class="icon-btn" data-todo aria-label="Уведомления"><img src="img/ic/bell.svg" alt="" width="24" height="24"></button>
+        </div>
+        <div class="hero-bottom">
+          <h1 class="hero-title">Загрузите список в любом формате — соберем заявку за одну минуту</h1>
+          <button class="search" data-todo>
+            <span class="search-ph">Товар, артикул, расчет</span>
+            <span class="search-plus"><img class="rings" src="img/ic/rings.svg" alt="" width="62" height="62"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- Заявки -->
+        <section class="block">
+          <div class="block-head">
+            <h2 class="h1">Заявки</h2>
+            <button class="count" data-todo>164 <img src="img/ic/chev-right.svg" alt="" width="20" height="20"></button>
+          </div>
+          <div class="chips bleed" role="tablist">
+            <button class="chip active">В работе</button>
+            <button class="chip">Отправленные</button>
+            <button class="chip">Обработанные</button>
+          </div>
+          <div class="hscroll bleed">
+            <article class="order" data-todo>
+              <div class="order-row"><div><p>tbm-2026/440</p><p>08.12.26</p></div><p class="teal">В работе</p></div>
+              <hr>
+              <div class="order-row"><div><p class="muted">Комментарий</p><p>Школа на Староволынской</p></div></div>
+              <hr>
+              <div class="order-row"><div><p class="muted">Товаров</p><p>29 шт</p></div><div class="right"><p class="muted">Сумма</p><p>56 948 ₽</p></div></div>
+              <div class="thumbs"><img src="img/thumb1.webp" alt=""><img src="img/thumb2.webp" alt=""><img src="img/thumb3.webp" alt=""><img src="img/thumb4.webp" alt=""><img src="img/thumb5.webp" alt=""><span class="more"><b>+23</b></span></div>
+            </article>
+            <article class="order" data-todo>
+              <div class="order-row"><div><p>tbm-2026/437</p><p>05.12.26</p></div><p class="teal">В работе</p></div>
+              <hr>
+              <div class="order-row"><div><p class="muted">Комментарий</p><p>Коттедж в Елизово</p></div></div>
+              <hr>
+              <div class="order-row"><div><p class="muted">Товаров</p><p>8 шт</p></div><div class="right"><p class="muted">Сумма</p><p>12 410 ₽</p></div></div>
+              <div class="thumbs"><img src="img/thumb5.webp" alt=""><img src="img/thumb2.webp" alt=""><img src="img/thumb1.webp" alt=""><img src="img/thumb4.webp" alt=""><img src="img/thumb3.webp" alt=""><span class="more"><b>+3</b></span></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Счета, мои товары, рекламации, дефицит -->
+        <section class="list">
+          <div class="invoices">
+            <div class="row inv-title"><span>Счета</span></div>
+            <div class="inv-list">
+              <button class="row" data-todo><span>Все</span><span class="val">198 <img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Ожидает оплату</span><span class="val orange">+1 <img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Обработка</span><span class="val teal">+2 <img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Ожидание компл-ции</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>На комплектации</span><span class="val teal">+1 <img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Закомплектован</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Отгружен</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Передан клиенту</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-todo><span>Снят с резерва</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
+            </div>
+          </div>
+          <button class="row" data-todo><span>Мои товары</span><span class="val">46 <img src="img/ic/chev-right.svg" alt=""></span></button>
+          <button class="row" data-todo><span>Рекламации</span><span class="val">3 <img src="img/ic/chev-right.svg" alt=""></span></button>
+          <button class="row" data-todo><span>Дефицит</span><span class="val">2 <img src="img/ic/chev-right.svg" alt=""></span></button>
+        </section>
+
+        <!-- Калькуляторы -->
+        <section class="block calc">
+          <h2 class="h1 calc-title">Калькуляторы</h2>
+          <div class="chips bleed">
+            <button class="chip active">Новый расчет</button>
+            <button class="chip">Предыдущие расчеты</button>
+          </div>
+          <div class="hscroll bleed">
+            <button class="calc-card" data-todo><span>Оконные<br>створки</span><img class="ill-window" src="img/ic/calc-window.svg" alt=""></button>
+            <button class="calc-card" data-todo><span>Мебельные<br>ящики</span><img class="ill-drawer" src="img/ic/calc-drawer.svg" alt=""></button>
+            <button class="calc-card" data-todo><span>Мебельные фасады</span><img class="ill-facade" src="img/ic/calc-facade.svg" alt=""></button>
+          </div>
+        </section>
+
+        <!-- Промо-баннер -->
+        <button class="promo" data-todo>
+          <img src="img/banner.webp" alt="" draggable="false">
+          <span class="promo-text"><span>Новый бренд</span><b>Internika: надёжная фурнитура для качественных окон</b></span>
+        </button>
+
+        <!-- Распродажа -->
+        <section class="block sale">
+          <h2 class="h1">Распродажа</h2>
+          <div class="chips bleed">
+            <button class="chip">Оконная фурнитура</button>
+            <button class="chip">Инструмент</button>
+            <button class="chip">Лаки и краски</button>
+          </div>
+          <div class="hscroll bleed">
+            <article class="pcard">
+              <div class="pcard-photo" data-todo><img src="img/product.webp" alt=""></div>
+              <div class="pcard-info" data-todo>
+                <p class="pcard-name">Запор средний Internika 400–700 мм, цапфа 1R</p>
+                <p class="stock"><img src="img/ic/check.svg" alt="" width="16" height="16"> 1 240 шт</p>
+                <ul class="specs"><li>Поворотно-откидной</li><li>Ось 13 мм</li><li>Сталь, цинк</li><li>Арт. 105226 · ваш ЗП-47</li></ul>
+              </div>
+              <img class="pcard-dots" src="img/ic/dots.svg" alt="" width="25" height="7">
+              <div class="pcard-price"><span class="muted">за шт</span><b>313,59 ₽</b></div>
+              <div class="pcard-actions"><button class="btn-cart" data-cart>В корзину</button><button class="btn-plus" data-todo aria-label="В заявку"><img src="img/ic/plus-white.svg" alt="" width="16" height="16"></button></div>
+            </article>
+            <article class="pcard">
+              <div class="pcard-photo" data-todo><img src="img/product.webp" alt=""></div>
+              <div class="pcard-info" data-todo>
+                <p class="pcard-name">Запор средний Internika 400–700 мм, цапфа 1R</p>
+                <p class="stock"><img src="img/ic/check.svg" alt="" width="16" height="16"> 1 240 шт</p>
+                <ul class="specs"><li>Поворотно-откидной</li><li>Ось 13 мм</li><li>Сталь, цинк</li><li>Арт. 105226 · ваш ЗП-47</li></ul>
+              </div>
+              <img class="pcard-dots" src="img/ic/dots.svg" alt="" width="25" height="7">
+              <div class="pcard-price"><span class="muted">за шт</span><b>313,59 ₽</b></div>
+              <div class="pcard-actions"><button class="btn-cart" data-cart>В корзину</button><button class="btn-plus" data-todo aria-label="В заявку"><img src="img/ic/plus-white.svg" alt="" width="16" height="16"></button></div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="top-scrim" id="topScrim"></div>
+
+    <nav class="tabbar">
+      <button class="tab active" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" id="cartBadge" hidden></i></button>
+    </nav>
+  </section>
+
+  <div class="snackbar" id="snack" role="status"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
