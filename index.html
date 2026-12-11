@@ -40,16 +40,7 @@
 
   <!-- 2. Splash -->
   <section class="screen" id="splash">
-    <div class="logo" id="logo" aria-label="ТБМ">
-      <svg class="logo-house" width="108.722" height="60.656" viewBox="0 0 108.722 60.656" overflow="hidden">
-        <defs><filter id="sweepBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.86"/></filter></defs>
-        <path class="house" fill="#fff" fill-rule="evenodd" d="M76.439 0H68.2662C65.4438 0.05847 63.562 1.7541 62.7977 3.80055L49.5674 40.2274H57.2116C59.9165 40.2274 62.2683 38.8241 63.0914 36.3099L70.383 16.7809L81.0257 45.9575H26.0471L42.6877 0H40.7473C37.5721 0 35.808 1.98798 35.2201 3.68361L18.4031 49.8165C16.9331 53.9094 20.0495 57.3004 23.7539 57.4174H88.9047C93.3739 57.4174 95.8432 53.3247 94.2557 49.1149L76.439 0ZM38.8656 40.2274C41.3941 40.2859 43.9813 38.5902 44.8045 36.1345L58.0347 0H53.0366C50.273 0 48.0386 1.81257 47.3918 4.03443L34.1616 40.2274H38.8656Z"/>
-        <g class="sweep"><path filter="url(#sweepBlur)" fill="#fff" fill-opacity=".82" d="M154.5 -15.4502H156.789L111.012 76.1054H108.723L154.5 -15.4502Z"/></g>
-      </svg>
-      <span class="letter l-t"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M4.52754 74.6078C4.05713 74.5496 2.76352 74.9587 2.05791 76.713L-0.000106812 81.7412H11.1132V102.966H22.5793V81.7412H31.2818V74.6078H4.52754Z"/></svg></span></span>
-      <span class="letter l-b"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M53.6832 85.249H45.0983V81.8578H59.2107C61.9743 81.7408 63.2087 76.7127 64.2674 74.6074H36.3959C34.9846 74.4905 34.0438 75.251 33.8086 76.7127V102.907H52.566C62.915 102.907 65.3843 98.4632 65.3843 94.312C65.4436 89.6342 62.2094 85.249 53.6832 85.249ZM49.5672 96.8263H45.0395V91.3886H49.3907C52.0368 91.3886 53.154 92.6164 53.154 94.2538C53.0952 96.0076 51.8604 96.8263 49.5672 96.8263Z"/></svg></span></span>
-      <span class="letter l-m"><span><svg width="108.722" height="103" viewBox="0 0 108.722 103"><path fill="#fff" fill-rule="evenodd" d="M101.607 74.608H96.2563H96.1975C94.7276 74.608 93.7277 75.3685 93.2576 76.7133L89.4353 87.3549V74.5498H82.3794H77.0284H76.9696C75.4997 74.5498 74.5003 75.3098 74.0297 76.6545L64.5039 102.791H69.6199C71.2661 102.791 72.4423 102.206 73.0298 100.744L78.087 86.4774V102.849H88.9648C90.6115 102.849 91.7877 102.148 92.3752 100.744L97.3737 86.6531V102.791H108.722V74.5498L101.607 74.608Z"/></svg></span></span>
-    </div>
+    <img class="logo" id="logo" alt="ТБМ" hidden>
   </section>
 
   <!-- 3. Main («Главная · целиком») -->
@@ -68,7 +59,7 @@
         </div>
         <div class="hero-bottom">
           <h1 class="hero-title">Загрузите список в любом формате — соберем заявку за одну минуту</h1>
-          <button class="search" data-todo>
+          <button class="search" id="openSearch">
             <span class="search-ph">Товар, артикул, расчет</span>
             <span class="search-plus"><img class="rings" src="img/ic/rings.svg" alt="" width="62" height="62"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
           </button>
@@ -193,12 +184,94 @@
       <button class="tab" data-todo aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" id="cartBadge" hidden></i></button>
+      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
     </nav>
+  </section>
+
+  <!-- 4. Поиск: «Уже искали» → подсказки → выдача → ничего не найдено -->
+  <section class="screen" id="search" aria-label="Поиск">
+    <header class="sh" id="shead">
+      <span class="sh-bg"></span>
+      <form class="sh-row" id="sform" role="search" autocomplete="off">
+        <div class="sfield" id="sfield">
+          <button type="button" class="sf-plus" data-todo aria-label="Загрузить список"><img src="img/search/plus-search.svg" alt="" width="24" height="24"></button>
+          <input id="sinput" type="search" enterkeyhint="search" placeholder="Товар, артикул, расчет" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поиск">
+          <button type="button" class="sf-clear" id="sclear" aria-label="Очистить"><img src="img/search/clear.svg" alt="" width="20" height="20"></button>
+        </div>
+        <button type="button" class="sh-cancel" id="scancel">Отмена</button>
+      </form>
+    </header>
+
+    <div class="sscroll" id="sscroll">
+      <!-- Недавние запросы -->
+      <div class="sv" id="v-recent" hidden>
+        <section class="ssec" id="recentSec">
+          <h2 class="sh2">Уже искали</h2>
+          <ul class="slist" id="recentList"></ul>
+        </section>
+        <section class="ssec">
+          <div class="sh2-row"><h2 class="sh2">Недавно покупали</h2><button type="button" class="link" data-todo>Все</button></div>
+          <div class="cards" id="boughtList"></div>
+        </section>
+      </div>
+
+      <!-- Подсказки -->
+      <div class="sv" id="v-suggest" hidden>
+        <section class="ssec" id="catSec">
+          <h2 class="sh2">Категории</h2>
+          <ul class="slist" id="catList"></ul>
+        </section>
+        <section class="ssec" id="sugSec">
+          <h2 class="sh2">Товары</h2>
+          <div class="cards" id="sugList"></div>
+        </section>
+      </div>
+
+      <!-- Выдача -->
+      <div class="sv" id="v-results" hidden>
+        <div class="rbar" id="rbar">
+          <button type="button" class="rb-btn" data-todo><img src="img/search/filters.svg" alt="" width="24" height="24"><span>Фильтры</span></button>
+          <div class="sortwrap">
+            <button type="button" class="rb-btn" id="sortBtn" aria-haspopup="true" aria-expanded="false"><span id="sortLabel">По популярности</span><img src="img/search/sort.svg" alt="" width="24" height="24"></button>
+            <div class="sortmenu" id="sortMenu" role="menu" hidden>
+              <button type="button" role="menuitemradio" data-sort="pop" aria-checked="true"><span>По популярности</span><i></i></button>
+              <button type="button" role="menuitemradio" data-sort="asc" aria-checked="false"><span>Сначала дешевле</span><i></i></button>
+              <button type="button" role="menuitemradio" data-sort="desc" aria-checked="false"><span>Сначала дороже</span><i></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="rlist" id="rlist"></div>
+      </div>
+
+      <!-- Ничего не найдено -->
+      <div class="sv" id="v-empty" hidden>
+        <div class="empty">
+          <span class="empty-ic"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="10.5"/><path d="M26 26l8 8"/><path d="M14 18h8" /></svg></span>
+          <h2 class="sh2" id="emptyTitle">Ничего не нашли</h2>
+          <p class="empty-text">Проверьте написание, уберите лишние слова или поищите по артикулу. Или откройте каталог и найдите товар по разделам.</p>
+          <div class="empty-try" id="emptyTry"></div>
+          <button type="button" class="btn-main" data-todo>Перейти в каталог</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="allres" id="allRes" hidden><span>Все результаты · <b id="allCount">0</b></span></button>
+
+    <nav class="tabbar stabbar" id="stabbar">
+      <button class="tab active" id="sHome" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
+    </nav>
+
+    <!-- Клавиатура-макет: показывается только в рамке телефона на десктопе -->
+    <img class="fakekb" id="fakekb" src="img/search/keyboard.png" alt="" draggable="false" width="440" height="332">
   </section>
 
   <div class="snackbar" id="snack" role="status"></div>
 </div>
 <script src="app.js"></script>
+<script src="search.js"></script>
 </body>
 </html>

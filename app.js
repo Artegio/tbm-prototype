@@ -38,11 +38,12 @@
   function resetSplash() {
     const s = screens.splash, logo = $('#logo');
     s.classList.remove('opening'); s.style.clipPath = '';
-    logo.classList.remove('play'); void logo.offsetWidth;
+    logo.hidden = true; logo.removeAttribute('src');
   }
 
   function goHome() {
     clearTimers(); resetSplash();
+    document.dispatchEvent(new Event('tbm:home'));
     screens.main.classList.remove('entering');
     show('home');
   }
@@ -62,13 +63,16 @@
       s.classList.add('opening');
       s.style.clipPath = `inset(0px 0px 0px 0px round ${desktop() ? 56 : 0}px)`;
       later(() => screens.home.classList.remove('on'), 520);
-      later(() => logo.classList.add('play'), 300);
-      later(enterMain, 300 + 2200 + 250);
     } else {
       show('splash');
-      later(() => logo.classList.add('play'), 150);
-      later(enterMain, 150 + 2200 + 250);
     }
+    const delay = fromIcon ? 300 : 150;
+    later(() => {
+      logo.src = 'img/ic/logo-splash.svg';
+      logo.hidden = false;
+    }, delay);
+    // Last letter settles at 1570 ms. Hold the complete logo briefly.
+    later(enterMain, delay + 1570 + 380);
   }
 
   function enterMain() {
@@ -96,20 +100,38 @@
     clearTimeout(snackT); snackT = setTimeout(() => snack.classList.remove('on'), 2200);
   }
 
-  // «В корзину»
+  // «В корзину» и «+» в заявку — на любом экране, делегированием (карточки поиска рисуются из JS)
   let cart = 0;
-  $$('[data-cart]').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation(); cart++;
-    b.classList.add('added'); b.textContent = 'В корзине';
-    $('#cartBadge').hidden = false;
-    toast('Товар добавлен в корзину');
-  }));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cart]');
+    if (b) {
+      if (b.classList.contains('added')) { bump(b); toast('Товар уже в корзине'); return; }
+      cart++;
+      b.classList.add('added');
+      if (!b.querySelector('.bc-a')) b.textContent = 'В корзине';
+      $$('.badge').forEach(x => { const was = x.hidden; x.hidden = false; if (!was) bump(x); else x.classList.add('pop'); });
+      toast('Товар добавлен в корзину');
+      return;
+    }
+    const p = e.target.closest('[data-plus]');
+    if (p) {
+      const on = p.classList.toggle('done');
+      toast(on ? 'Добавлено в заявку' : 'Убрано из заявки');
+    }
+  });
+  // короткий «толчок» элемента (повторное нажатие, обновление счётчика)
+  function bump(el) {
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
 
   // everything not built yet
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-todo]');
-    if (t && device.dataset.screen === 'main') toast('Этот экран соберём в следующей итерации');
+    if (t && (device.dataset.screen === 'main' || device.dataset.screen === 'search')) toast('Этот экран соберём в следующей итерации');
   });
+
+  // то, что нужно модулю поиска (search.js)
+  window.TBM = { device, toast, desktop, standalone, bump, screens };
 
   // long press on the hero → back to the phone home screen (handy in full-screen mode, where there is no reload)
   let lp;

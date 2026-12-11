@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108.722" height="103" viewBox="0 0 108.722 103" role="img" aria-labelledby="title">
+  <title id="title">ТБМ</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .trace { animation: draw 940ms cubic-bezier(.36,0,.24,1) both; --length: 230; stroke-dasharray: var(--length); }
+      .accent { animation: draw 310ms 685ms cubic-bezier(.3,0,.2,1) both; --length: 55; stroke-dasharray: var(--length); }
+      .letter { animation: appear 390ms 1000ms cubic-bezier(.2,.72,.24,1) both; }
+      .b { animation-delay: 1090ms; }
+      .m { animation-delay: 1180ms; }
+    }
+    @keyframes draw { from { stroke-dashoffset: var(--length); } to { stroke-dashoffset: 0; } }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <defs>
+    <mask id="outline" maskUnits="userSpaceOnUse" x="0" y="-2" width="109" height="64">
+      <path class="trace" d="M41 -5 L22 51.7 H89 L70.4 1 L54 46" fill="none" stroke="white" stroke-width="17" stroke-linejoin="round"/>
+    </mask>
+    <mask id="stripe" maskUnits="userSpaceOnUse" x="0" y="-2" width="109" height="64">
+      <path class="accent" d="M54 -5 L37 46" fill="none" stroke="white" stroke-width="15"/>
+    </mask>
+  </defs>
+  <g fill="white" fill-rule="evenodd">
+    <path mask="url(#outline)" d="M76.439 0H68.2662C65.4438 0.05847 63.562 1.7541 62.7977 3.80055L49.5674 40.2274H57.2116C59.9165 40.2274 62.2683 38.8241 63.0914 36.3099L70.383 16.7809L81.0257 45.9575H26.0471L42.6877 0H40.7473C37.5721 0 35.808 1.98798 35.2201 3.68361L18.4031 49.8165C16.9331 53.9094 20.0495 57.3004 23.7539 57.4174H88.9047C93.3739 57.4174 95.8432 53.3247 94.2557 49.1149L76.439 0Z"/>
+    <path mask="url(#stripe)" d="M38.8656 40.2274C41.3941 40.2859 43.9813 38.5902 44.8045 36.1345L58.0347 0H53.0366C50.273 0 48.0386 1.81257 47.3918 4.03443L34.1616 40.2274H38.8656Z"/>
+    <path class="letter" d="M4.52754 74.6078C4.05713 74.5496 2.76352 74.9587 2.05791 76.713L-0.000106812 81.7412H11.1132V102.966H22.5793V81.7412H31.2818V74.6078H4.52754Z"/>
+    <path class="letter b" d="M53.6832 85.249H45.0983V81.8578H59.2107C61.9743 81.7408 63.2087 76.7127 64.2674 74.6074H36.3959C34.9846 74.4905 34.0438 75.251 33.8086 76.7127V102.907H52.566C62.915 102.907 65.3843 98.4632 65.3843 94.312C65.4436 89.6342 62.2094 85.249 53.6832 85.249ZM49.5672 96.8263H45.0395V91.3886H49.3907C52.0368 91.3886 53.154 92.6164 53.154 94.2538C53.0952 96.0076 51.8604 96.8263 49.5672 96.8263Z"/>
+    <path class="letter m" d="M101.607 74.608H96.2563H96.1975C94.7276 74.608 93.7277 75.3685 93.2576 76.7133L89.4353 87.3549V74.5498H82.3794H77.0284H76.9696C75.4997 74.5498 74.5003 75.3098 74.0297 76.6545L64.5039 102.791H69.6199C71.2661 102.791 72.4423 102.206 73.0298 100.744L78.087 86.4774V102.849H88.9648C90.6115 102.849 91.7877 102.148 92.3752 100.744L97.3737 86.6531V102.791H108.722V74.5498L101.607 74.608Z"/>
+  </g>
+</svg>
