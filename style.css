@@ -33,7 +33,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; background: #000; overscroll-behavior: none; }
+html, body { height: 100%; background: var(--teal); overscroll-behavior: none; }
 body {
   font-family: "Geist", system-ui, sans-serif; font-weight: 500; color: var(--ink);
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
@@ -44,7 +44,7 @@ img { display: block; -webkit-user-drag: none; }
 p, h1, h2 { font-weight: inherit; }
 
 /* ---------- Device container ---------- */
-#device { position: fixed; inset: 0; overflow: hidden; background: #000; }
+#device { position: fixed; inset: 0; overflow: hidden; background: var(--teal); }
 
 /* Desktop: draw a 440×956 phone so the prototype can be reviewed on a laptop too */
 @media (min-width: 600px) and (hover: hover) {
