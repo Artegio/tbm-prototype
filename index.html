@@ -181,7 +181,7 @@
 
     <nav class="tabbar">
       <button class="tab active" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
+      <button class="tab" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
@@ -250,7 +250,7 @@
           <h2 class="sh2" id="emptyTitle">Ничего не нашли</h2>
           <p class="empty-text">Проверьте написание, уберите лишние слова или поищите по артикулу. Или откройте каталог и найдите товар по разделам.</p>
           <div class="empty-try" id="emptyTry"></div>
-          <button type="button" class="btn-main" data-todo>Перейти в каталог</button>
+          <button type="button" class="btn-main" data-tab="catalog">Перейти в каталог</button>
         </div>
       </div>
     </div>
@@ -259,7 +259,7 @@
 
     <nav class="tabbar stabbar" id="stabbar">
       <button class="tab active" id="sHome" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
+      <button class="tab" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
       <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
@@ -269,9 +269,115 @@
     <img class="fakekb" id="fakekb" src="img/search/keyboard.png" alt="" draggable="false" width="440" height="332">
   </section>
 
-  <div class="snackbar" id="snack" role="status"></div>
+  <!-- 5. Каталог: разделы → подразделы → категория «Ручки оконные» → карточка товара. Страницы живут стопкой, как в iOS -->
+  <section class="screen" id="catalog" aria-label="Каталог">
+
+    <!-- 5.1 Разводящая (771:9517) -->
+    <div class="pg" id="pg-root" data-page="root">
+      <div class="pg-scroll">
+        <div class="croot">
+          <h1 class="h1 croot-title">Каталог</h1>
+          <button class="search cat-search" data-open-search>
+            <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
+            <span class="search-ph">Товар, артикул, расчет</span>
+          </button>
+          <ul class="crows" id="rootRows"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.2 Подкатегории (771:9615) -->
+    <div class="pg" id="pg-sub" data-page="sub">
+      <div class="pg-scroll">
+        <header class="csub-head">
+          <button class="back" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+          <h1 class="csub-title">Материалы для окон</h1>
+        </header>
+        <ul class="crows" id="subRows"></ul>
+      </div>
+    </div>
+
+    <!-- 5.3 Категория (771:9711) и её скролл (771:9794) -->
+    <div class="pg" id="pg-list" data-page="list">
+      <div class="pg-scroll" id="listScroll">
+        <header class="chero" id="chero">
+          <img class="chero-ill" id="cheroIll" src="img/catalog/hero-handles.webp" alt="" draggable="false">
+          <div class="chero-row">
+            <button class="back back-w" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+            <button class="search cat-search" data-open-search>
+              <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
+              <span class="search-ph">Товар, артикул, расчет</span>
+            </button>
+          </div>
+          <div class="chero-text">
+            <h1 class="h1">Ручки оконные</h1>
+            <button class="tlink" data-todo><img src="img/catalog/download.svg" alt="" width="23" height="24">Скачать прайс</button>
+          </div>
+          <div class="fchips bleed" id="fchips"></div>
+        </header>
+        <div class="clist">
+          <div class="rbar">
+            <button type="button" class="rb-btn" data-todo><img src="img/search/filters.svg" alt="" width="24" height="24"><span>Фильтры</span></button>
+            <div class="sortwrap">
+              <button type="button" class="rb-btn" id="cSortBtn" aria-haspopup="true" aria-expanded="false"><span class="sort-label" id="cSortLabel">По популярности</span><img src="img/search/sort.svg" alt="" width="24" height="24"></button>
+              <div class="sortmenu" id="cSortMenu" role="menu" hidden>
+                <button type="button" role="menuitemradio" data-sort="pop" aria-checked="true"><span>По популярности</span><i></i></button>
+                <button type="button" role="menuitemradio" data-sort="asc" aria-checked="false"><span>Сначала дешевле</span><i></i></button>
+                <button type="button" role="menuitemradio" data-sort="desc" aria-checked="false"><span>Сначала дороже</span><i></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="rlist" id="cList"></div>
+        </div>
+      </div>
+      <!-- шапка после прокрутки: поле + фильтры + сортировка (771:9800) -->
+      <header class="cbar" id="cbar">
+        <button class="back back-w" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+        <button class="search cat-search" data-open-search>
+          <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
+          <span class="search-ph">Товар, артикул, расчет</span>
+        </button>
+        <button class="cbar-ic" data-todo aria-label="Фильтры"><img src="img/search/filters.svg" alt="" width="24" height="24"></button>
+        <button class="cbar-ic" data-scroll-sort aria-label="Сортировка"><img src="img/search/sort.svg" alt="" width="24" height="24"></button>
+      </header>
+    </div>
+
+    <nav class="tabbar ctabbar" id="ctabbar">
+      <button class="tab" data-tab="main" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
+      <button class="tab active" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
+      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
+    </nav>
+
+    <!-- 5.5 Шторка «Добавить в заявку» (771:9861) -->
+    <div class="sheet-wrap" id="reqSheet" hidden>
+      <div class="sheet-dim" data-sheet-close></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
+        <span class="sheet-grab"></span>
+        <div class="sheet-body">
+          <h2 class="sheet-title" id="reqTitle">Добавить в заявку</h2>
+          <div class="req-item">
+            <span class="req-ph"><img id="reqImg" src="" alt=""></span>
+            <div class="req-t"><p id="reqName"></p><b id="reqPrice"></b></div>
+            <div class="qty">
+              <button type="button" class="qty-b" id="qtyMinus" aria-label="Меньше"><img src="img/catalog/minus.svg" alt="" width="16" height="16"></button>
+              <span class="qty-v" id="qtyVal">1</span>
+              <button type="button" class="qty-b" id="qtyPlus" aria-label="Больше"><img src="img/catalog/plus16.svg" alt="" width="16" height="16"></button>
+            </div>
+          </div>
+          <div class="req-list" id="reqList" role="radiogroup"></div>
+          <button type="button" class="btn-main" id="reqGo">Добавить в заявку</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
 <script src="app.js"></script>
 <script src="search.js"></script>
+<script src="catalog-data.js"></script>
+<script src="catalog.js"></script>
 </body>
 </html>

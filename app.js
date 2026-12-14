@@ -84,7 +84,7 @@
   }
 
   $('#appIcon').addEventListener('click', () => openApp(true));
-  addEventListener('popstate', () => { if (device.dataset.screen === 'main') goHome(); });
+  addEventListener('popstate', () => { if (window.TBM && window.TBM.eatPop) return; if (device.dataset.screen === 'main') goHome(); });
 
   // ---------- main screen interactions ----------
   // iOS Safari включает :active (отклик на нажатие) только если на странице есть touchstart-обработчик
@@ -118,11 +118,18 @@
   });
 
   // snackbar
-  const snack = $('#snack'); let snackT;
-  function toast(text) {
-    snack.textContent = text; snack.classList.add('on');
-    clearTimeout(snackT); snackT = setTimeout(() => snack.classList.remove('on'), 2200);
+  // toast(text) или toast(text, { label: 'Открыть', fn }) — со ссылкой справа, как в «Снекбар» (767:8393)
+  const snack = $('#snack'), snT = $('.sn-t', snack), snA = $('.sn-a', snack); let snackT, snackFn;
+  function toast(text, action) {
+    const was = snack.classList.contains('on');
+    snT.textContent = text;
+    snA.hidden = !action; snA.textContent = action ? action.label : ''; snackFn = action && action.fn;
+    snack.classList.toggle('act', !!action);
+    if (was) { snT.classList.remove('swap'); void snT.offsetWidth; snT.classList.add('swap'); }
+    snack.classList.add('on');
+    clearTimeout(snackT); snackT = setTimeout(() => snack.classList.remove('on'), action ? 3200 : 2200);
   }
+  snA.addEventListener('click', () => { snack.classList.remove('on'); if (snackFn) snackFn(); });
 
   // «В корзину» и «+» в заявку — на любом экране, делегированием (карточки поиска рисуются из JS)
   let cart = 0;
@@ -151,11 +158,11 @@
   // everything not built yet
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-todo]');
-    if (t && (device.dataset.screen === 'main' || device.dataset.screen === 'search')) toast('Этот экран соберём в следующей итерации');
+    if (t && ['main', 'search', 'catalog'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
   });
 
   // то, что нужно модулю поиска (search.js)
-  window.TBM = { device, toast, desktop, standalone, bump, screens };
+  window.TBM = { device, toast, desktop, standalone, bump, screens, eatPop: false };
 
   // long press on the hero → back to the phone home screen (handy in full-screen mode, where there is no reload)
   let lp;

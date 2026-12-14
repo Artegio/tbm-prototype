@@ -315,7 +315,7 @@
 
   // ---------- открытие / закрытие ----------
   const kscale = () => desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
-  const heroField = () => { const b = $('#openSearch'), r = b.getBoundingClientRect(), d = device.getBoundingClientRect(); const ok = r.bottom > d.top + 60 && r.top < d.bottom - 100; return ok ? r : null; };
+  const heroField = () => { const b = S.src || $('#openSearch'), r = b.getBoundingClientRect(), d = device.getBoundingClientRect(); const ok = r.bottom > d.top + 60 && r.top < d.bottom - 100; return ok ? r : null; };
   const cancelBtn = $('#scancel');
 
   function fly(from, ms) {
@@ -329,9 +329,10 @@
     } };
   }
 
-  function open() {
-    if (S.busy || device.dataset.screen !== 'main') return;
-    S.busy = true;
+  // открывается с главной и из каталога; поле «вылетает» из того поля, по которому нажали
+  function open(src) {
+    if (S.busy || !['main', 'catalog'].includes(device.dataset.screen)) return;
+    S.busy = true; S.from = device.dataset.screen; S.src = src && src.nodeType ? src : $('#openSearch');
     const from = heroField();
     S.q = ''; input.value = ''; sfield.classList.remove('has'); S.res = null; S.view = null; allShown = false; allRes.hidden = true; allRes.classList.remove('show');
     $('#boughtList').innerHTML = '';
@@ -350,7 +351,7 @@
     search.classList.remove('on', 'opening', 'closing'); sfield.getAnimations().forEach(a => a.cancel());
     toggleMenu(false); sortMenu.hidden = true;
     S.token++; S.busy = false; setKb(false);
-    if (device.dataset.screen === 'search') device.dataset.screen = 'main';
+    if (device.dataset.screen === 'search') device.dataset.screen = S.from || 'main';
   }
   function closeAnimated() {
     if (S.busy || device.dataset.screen !== 'search') return;
@@ -367,7 +368,14 @@
     else closeAnimated();
   }
 
-  $('#openSearch').addEventListener('click', open);
+  $('#openSearch').addEventListener('click', e => open(e.currentTarget));
+  // для каталога: открыть поиск из его поля и закрыть поиск без анимации (переход по таббару)
+  window.TBM.openSearch = open;
+  window.TBM.closeSearchNow = () => {
+    if (device.dataset.screen !== 'search') return;
+    if (S.pushed) { S.pushed = false; window.TBM.eatPop = true; history.back(); }
+    closeNow();
+  };
   cancelBtn.addEventListener('click', cancel);
   $('#sHome').addEventListener('click', cancel);
   addEventListener('popstate', () => { if (device.dataset.screen === 'search') { S.pushed = false; closeAnimated(); } });
