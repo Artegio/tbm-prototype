@@ -7,8 +7,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const cat = $('#catalog'), main = $('#main');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OUT = 'cubic-bezier(.32,.72,0,1)';            // = --ease
-  const T_SCREEN = 500, T_SLOW = 420, T_BASE = 260, T_FAST = 160; // = --t-* в style.css
+  const { OUT, T_BASE, T_SCREEN, T_SLOW, T_FAST } = T.motion;
   const kscale = () => desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
 
   // ---------- данные ----------
@@ -78,7 +77,7 @@
     ['Блокираторы для\u00a0окон', 1, ['-111.33%', '-311.33%', '320%', '426.67%']],
   ];
   const FILTERS = [
-    { k: 'roto', t: 'Ручки ROTO' }, { k: 'hoppe', t: 'Ручки HOPPE' }, { k: 'internika', t: 'Internika' },
+    { k: 'roto', t: 'Ручки Roto' }, { k: 'hoppe', t: 'Ручки HOPPE' }, { k: 'internika', t: 'Internika' },
     { k: 'key', t: 'С ключом' }, { k: 'button', t: 'С кнопкой' }, { k: 'sliding', t: 'Для раздвижных' }, { k: 'stock', t: 'В наличии' },
   ];
   // ---------- шаблоны ----------
@@ -382,7 +381,7 @@
     visible().forEach(p => { const c = cards.find(x => +x.dataset.id === p.id); if (c) listBox.appendChild(c); });
     cards.forEach(c => {
       const dy = (first.get(c) - c.getBoundingClientRect().top) / k;
-      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 480, easing: OUT });
+      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: T_SCREEN, easing: OUT });
     });
   });
   document.addEventListener('pointerdown', e => { if (!sortMenu.hidden && !e.target.closest('#pg-list .sortwrap')) toggleMenu(false); });

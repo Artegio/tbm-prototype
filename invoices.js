@@ -8,7 +8,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = $('#invoices'), list = $('#invoiceList'), tabbar = $('.tabbar', root);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T_SCREEN = 500, T_SLOW = 420, T_FAST = 160; // = --t-* в style.css
+  const { T_SCREEN, T_SLOW, T_FAST } = T.motion;
   const kscale = () => desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
 
   // ---------- утилиты ----------

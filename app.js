@@ -3,6 +3,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const device = $('#device');
+  const css = getComputedStyle(device);
+  const duration = name => parseFloat(css.getPropertyValue('--t-' + name));
+  const motion = {
+    OUT: css.getPropertyValue('--ease').trim(),
+    T_SCREEN: duration('screen'), T_SLOW: duration('slow'), T_BASE: duration('base'), T_FAST: duration('fast')
+  };
   const screens = { home: $('#home'), splash: $('#splash'), main: $('#main') };
   const standalone = matchMedia('(display-mode: standalone)').matches ||
                      matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -67,12 +73,12 @@
       const k = desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
       const t = (r.top - d.top) / k, l = (r.left - d.left) / k, w = r.width / k, h = r.height / k;
       const W = d.width / k, H = d.height / k;
-      s.style.clipPath = `inset(${t}px ${W - l - w}px ${H - t - h}px ${l}px round ${14 * (w / 62.6)}px)`;
+      s.style.clipPath = `inset(${t}px ${W - l - w}px ${H - t - h}px ${l}px round ${w / 4}px)`;
       show('splash'); screens.home.classList.add('on');
       void s.offsetWidth;
       s.classList.add('opening');
       s.style.clipPath = `inset(0px 0px 0px 0px round ${desktop() ? 56 : 0}px)`;
-      later(() => screens.home.classList.remove('on'), 520);
+      later(() => screens.home.classList.remove('on'), motion.T_SCREEN);
     } else {
       show('splash');
     }
@@ -89,7 +95,7 @@
     $('#mainScroll').scrollTop = 0;
     screens.main.classList.add('on', 'entering');
     device.dataset.screen = 'main';
-    later(() => { screens.splash.classList.remove('on'); screens.main.classList.remove('entering'); resetSplash(); }, 500);
+    later(() => { screens.splash.classList.remove('on'); screens.main.classList.remove('entering'); resetSplash(); }, motion.T_SCREEN);
     if (!standalone) history.pushState({ s: 'main' }, '');
   }
 
@@ -101,7 +107,7 @@
   document.addEventListener('touchstart', () => {}, { passive: true });
 
   // chips: one active per group. Тёмная «пилюля» переезжает к выбранному чипсу.
-  $$('.chips').forEach(group => {
+  function initChips(group) {
     const ind = document.createElement('span');
     ind.className = 'chip-ind'; ind.setAttribute('aria-hidden', 'true');
     group.prepend(ind); group.classList.add('has-ind');
@@ -114,7 +120,7 @@
     };
     place(true);
     if (document.fonts) document.fonts.ready.then(() => place(true));
-    addEventListener('resize', () => place(true));
+    new ResizeObserver(() => place(true)).observe(group);
     group.addEventListener('click', e => {
       const chip = e.target.closest('.chip'); if (!chip) return;
       const first = !$('.chip.active', group);
@@ -125,7 +131,13 @@
       if (l < group.scrollLeft) group.scrollTo({ left: l, behavior: 'smooth' });
       else if (r > group.scrollLeft) group.scrollTo({ left: r, behavior: 'smooth' });
     });
-  });
+  }
+  function mountCalculators(target) {
+    target.append($('#calcTemplate').content.cloneNode(true));
+    initChips($('.chips', target));
+  }
+  $$('.chips').forEach(initChips);
+  mountCalculators($('#pg-calc'));
 
   // snackbar
   // toast(text) или toast(text, { label: 'Открыть', fn }) — со ссылкой справа, как в «Снекбар» (767:8393)
@@ -141,7 +153,7 @@
   }
   snA.addEventListener('click', () => { snack.classList.remove('on'); if (snackFn) snackFn(); });
 
-  // «В корзину» и «+» в заявку — на любом экране, делегированием (карточки поиска рисуются из JS)
+  // «В корзину» — на любом экране, делегированием (карточки поиска рисуются из JS)
   let cart = 0;
   function cartBadge(added) {
     cart += added;
@@ -163,11 +175,6 @@
       toast('Товар добавлен в корзину');
       return;
     }
-    const p = e.target.closest('[data-plus]');
-    if (p) {
-      const on = p.classList.toggle('done');
-      toast(on ? 'Добавлено в заявку' : 'Убрано из заявки');
-    }
   });
   // короткий «толчок» элемента (повторное нажатие, обновление счётчика)
   function bump(el) {
@@ -181,7 +188,7 @@
   });
 
   // то, что нужно модулю поиска (search.js)
-  window.TBM = { cartBadge, device, toast, desktop, standalone, bump, screens, eatPop: false };
+  window.TBM = { motion, mountCalculators, cartBadge, device, toast, desktop, standalone, bump, screens, eatPop: false };
 
   // long press on the hero → back to the phone home screen (handy in full-screen mode, where there is no reload)
   let lp;

@@ -4,12 +4,12 @@
   const { device, toast, desktop, standalone } = window.TBM;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const search = $('#search'), main = $('#main');
+  const search = $('#search');
   const input = $('#sinput'), sfield = $('#sfield'), scroller = $('#sscroll');
   const fakekb = $('#fakekb'), allRes = $('#allRes');
   const VIEWS = ['recent', 'suggest', 'results', 'empty'];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OUT = 'cubic-bezier(.32,.72,0,1)'; // = --ease в style.css
+  const { OUT, T_SCREEN } = window.TBM.motion;
 
   // ---------- данные ----------
   const IMG = 'img/search/';
@@ -29,7 +29,7 @@
   ];
   const BOUGHT = [4, 1, 2, 4];
   const TRY = ['ручка оконная', 'запор', 'V02020202'];
-  const S = { q: '', view: null, recent: ['петля 130 кг', 'V02020202', 'запор средний 700–1200', 'ручка оконная белая'], sort: 'pop', res: null, token: 0, pushed: false, busy: false };
+  const S = { q: '', view: null, recent: ['петля 130 кг', 'V02020202', 'запор средний 700–1200', 'ручка оконная белая'], sort: 'pop', res: null, token: 0, pushed: false };
   const byId = id => PRODUCTS.find(p => p.id === id);
   const rub = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = n => rub.format(n).replace(/ /g, ' ') + ' ₽';
@@ -54,7 +54,17 @@
   // ---------- шаблоны ----------
   const CHECK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
   const cartBtn = '<button type="button" class="btn-cart press" data-cart aria-label="В корзину"><span class="bc-a">В корзину</span><span class="bc-b">' + CHECK + 'В корзине</span></button>';
-  const plusBtn = '<button type="button" class="btn-plus press" data-plus aria-label="В заявку"><img class="bp-plus" src="img/ic/plus-white.svg" alt="" width="16" height="16"><svg class="bp-ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></button>';
+  const plusBtn = p => `<button type="button" class="btn-plus press" data-req data-pid="search-${p.id}" aria-label="В заявку"><img class="bp-plus" src="img/ic/plus-white.svg" alt="" width="16" height="16"><svg class="bp-ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></button>`;
+  search.addEventListener('click', e => {
+    const button = e.target.closest('[data-req]');
+    if (!button) return;
+    input.blur();
+    const p = byId(Number(button.dataset.pid.slice('search-'.length)));
+    window.TBM.requestProduct({
+      id: button.dataset.pid, art: p.art, name: p.name, price: p.price,
+      photo: IMG + p.imgs[0][0] + '.webp', pack: 1, kg: .13, type: 0
+    });
+  });
   const el = (html, tag = 'div') => { const e = document.createElement(tag); e.innerHTML = html.trim(); return e; };
 
   function compact(p) {
@@ -62,7 +72,7 @@
       <div class="cc-ph hit" data-todo><img src="${IMG}${p.imgs[0][0]}.webp" alt=""></div>
       <div class="cc-body">
         <div class="cc-info hit" data-todo><p class="cc-art">Арт. ${p.art}</p><p class="cc-name">${p.name}</p></div>
-        <div class="cc-row"><div class="cc-price"><span>за шт</span><b>${money(p.price)}</b></div><div class="cc-actions">${cartBtn}${plusBtn}</div></div>
+        <div class="cc-row"><div class="cc-price"><span>за шт</span><b>${money(p.price)}</b></div><div class="cc-actions">${cartBtn}${plusBtn(p)}</div></div>
       </div></div>`);
     return e.firstElementChild;
   }
@@ -78,7 +88,7 @@
         <ul class="specs">${specs}</ul>
       </div>
       <div class="sc-price"><span>за шт</span><b>${money(p.price)}</b></div>
-      <div class="sc-actions">${cartBtn}${plusBtn}</div>
+      <div class="sc-actions">${cartBtn}${plusBtn(p)}</div>
     </article></div>`).firstElementChild;
     e.dataset.id = p.id;
     bindCarousel(e);
@@ -246,7 +256,7 @@
     const k = desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
     cards.forEach((c, i) => {
       const dy = (first.get(c) - c.getBoundingClientRect().top) / k;
-      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 480, easing: OUT });
+      if (dy && !reduce) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: T_SCREEN, easing: OUT });
     });
   });
   document.addEventListener('pointerdown', e => { if (!sortMenu.hidden && !e.target.closest('.sortwrap')) toggleMenu(false); });
@@ -314,61 +324,46 @@
   $('#emptyTry').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (b) commit(b.dataset.try); });
 
   // ---------- открытие / закрытие ----------
-  const kscale = () => desktop() ? (parseFloat(getComputedStyle(device).getPropertyValue('--fit')) || 1) : 1;
-  const heroField = () => { const b = S.src || $('#openSearch'), r = b.getBoundingClientRect(), d = device.getBoundingClientRect(); const ok = r.bottom > d.top + 60 && r.top < d.bottom - 100; return ok ? r : null; };
   const cancelBtn = $('#scancel');
-
-  function fly(from, ms) {
-    // поле поиска «вылетает» из позиции поля на главной (и возвращается обратно)
-    const fr = sfield.getBoundingClientRect(), k = kscale();
-    const dy = from ? (from.top - fr.top) / k : 0;
-    const extra = cancelBtn.offsetWidth + 16;
-    return { dy, extra, run: (rev) => {
-      const a = [{ transform: `translateY(${dy}px)`, marginRight: `-${extra}px` }, { transform: 'translateY(0px)', marginRight: '0px' }];
-      return sfield.animate(rev ? a.slice().reverse() : a, { duration: ms, easing: OUT, fill: 'both' });
-    } };
-  }
-
-  // открывается с главной и из каталога; поле «вылетает» из того поля, по которому нажали
-  function open(src) {
-    if (S.busy || !['main', 'catalog'].includes(device.dataset.screen)) return;
-    S.busy = true; S.from = device.dataset.screen; S.src = src && src.nodeType ? src : $('#openSearch');
-    const from = heroField();
+  function open() {
+    if (!['main', 'catalog'].includes(device.dataset.screen)) return;
+    S.from = device.dataset.screen;
+    $('#'+S.from).inert = true;
     S.q = ''; input.value = ''; sfield.classList.remove('has'); S.res = null; S.view = null; allShown = false; allRes.hidden = true; allRes.classList.remove('show');
     $('#boughtList').innerHTML = '';
     renderRecent();
-    search.classList.remove('closing'); search.classList.add('on', 'opening');
+    search.classList.add('on');
     device.dataset.screen = 'search';
     setView('recent');
     input.focus({ preventScroll: true });
-    const f = fly(from, 500);
-    if (!reduce) { const a = f.run(false); a.finished.then(() => a.cancel()).catch(() => {}); }
     if (!standalone) { history.pushState({ s: 'search' }, ''); S.pushed = true; }
-    setTimeout(() => { search.classList.remove('opening'); S.busy = false; }, 520);
   }
 
   function closeNow() {
-    search.classList.remove('on', 'opening', 'closing'); sfield.getAnimations().forEach(a => a.cancel());
+    search.classList.remove('on', 'closing');
     toggleMenu(false); sortMenu.hidden = true;
-    S.token++; S.busy = false; setKb(false);
-    if (device.dataset.screen === 'search') device.dataset.screen = S.from || 'main';
+    S.token++; setKb(false);
+    if (device.dataset.screen === 'search') {
+      device.dataset.screen = S.from;
+      $('#'+S.from).inert = false;
+    }
   }
   function closeAnimated() {
-    if (S.busy || device.dataset.screen !== 'search') return;
-    S.busy = true; input.blur(); toggleMenu(false);
-    const from = heroField();
-    if (reduce) { closeNow(); return; }
-    // если фокус вернулся на главную — поле летит обратно в строку поиска на главной
-    const f = fly(from, 380); f.run(true);
+    if (device.dataset.screen !== 'search' || search.classList.contains('closing')) return;
+    input.blur();
+    toggleMenu(false);
     search.classList.add('closing');
-    setTimeout(closeNow, 340);
+    const fade = search.getAnimations().find(a => a.transitionProperty === 'opacity');
+    if (!fade || reduce) closeNow();
+    else fade.finished.then(closeNow, () => {});
   }
   function cancel() {
+    if (search.classList.contains('closing')) return;
     if (S.pushed) { S.pushed = false; history.back(); }   // popstate закроет экран
     else closeAnimated();
   }
 
-  $('#openSearch').addEventListener('click', e => open(e.currentTarget));
+  $('#openSearch').addEventListener('click', open);
   // для каталога: открыть поиск из его поля и закрыть поиск без анимации (переход по таббару)
   window.TBM.openSearch = open;
   window.TBM.closeSearchNow = () => {
@@ -380,6 +375,17 @@
     return pop;
   };
   cancelBtn.addEventListener('click', cancel);
-  addEventListener('popstate', () => { if (device.dataset.screen === 'search') { S.pushed = false; closeAnimated(); } });
+  addEventListener('popstate', event => {
+    if (device.dataset.screen !== 'search') return;
+    // Один шаг истории закрывает только верхний слой, даже без анимации.
+    event.stopImmediatePropagation();
+    if ($('#reqSheet').classList.contains('on')) {
+      $('#reqSheet [data-sheet-close]').click();
+      history.pushState({ s: 'search' }, '');
+      return;
+    }
+    S.pushed = false;
+    closeAnimated();
+  });
   document.addEventListener('tbm:home', () => { S.pushed = false; closeNow(); });
 })();

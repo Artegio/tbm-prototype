@@ -20,7 +20,7 @@
   const fmt = (d, year = false) => date(d).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: year ? 'numeric' : undefined }).replace(/ г\.$/, '');
   const iso = d => [d.getFullYear(), ...[d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0'))].join('-');
   const today = iso(new Date());
-  const firms = ['ИП Прохоров А. В.', 'ООО «Мастер окон»'];
+  const firms = [$('.firm-name').textContent.trim(), 'ООО «Мастер окон»'];
   const addresses = ['Москва, ул. Суворова, 46', 'Москва, ул. Ленина, 12'];
   const statuses = ['В работе', 'Отправленные', 'Обработанные'];
   const types = ['Товары', 'Производство', 'Распил'];
@@ -173,7 +173,10 @@
     pages.insertAdjacentHTML('beforeend',`<section class="ob-page" data-kind="${kind}"></section>`);
     $('nav',root).hidden=true;
     if (!standalone) history.pushState({order:kind},'');
-    renderPage();
+    if (kind === 'calc') {
+      T.mountCalculators(page());
+      $('[data-back]',page()).dataset.action = 'back';
+    } else renderPage();
   }
   function back(fromHistory = false) {
     if (wrap.classList.contains('on')) { dismiss(); return; }
@@ -184,17 +187,20 @@
     }
     if (!standalone && !fromHistory) { history.back(); return; }
     const leaving = page();
-    stack.pop();
+    const kind = stack.pop();
     if (reduced) leaving.remove();
     else {
+      // При быстром возврате продолжаем с текущего положения страницы.
+      leaving.style.setProperty('--exit-start', getComputedStyle(leaving).transform);
       leaving.classList.replace('ob-page','ob-leaving');
       leaving.inert=true;
-      leaving.addEventListener('animationend',()=>leaving.remove(),{once:true});
-      setTimeout(()=>leaving.remove(),450);
+      const exit = leaving.getAnimations().find(a=>a.animationName==='obOut');
+      if (exit) exit.finished.then(()=>leaving.remove(),()=>leaving.remove());
+      else leaving.remove();
     }
     (page() || list).inert = false;
     if (!page()) { current=null; picked=null; refresh(); }
-    else if (stack.at(-1)==='detail') renderPage();
+    else if (kind !== 'calc' && stack.at(-1)==='detail') renderPage();
 
   }
   addEventListener('popstate', event => {
@@ -272,7 +278,7 @@
     if (sort==='По названию') items.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
     if (sort==='По стоимости') items.sort((a,b)=>b.qty*b.price-a.qty*a.price);
     const chips=types.map((s,i)=>[s,i,o.items.filter(p=>p.type===i).length]).filter(row=>row[2]);
-    const content=header()+btn('comment',`<span><span class="muted">Комментарий</span>${esc(o.comment||'Добавить комментарий')}</span>${icon('edit')}`,'ob-comment ob-row ob-panel')+
+    const content=header()+btn('comment',`<span><span class="muted">${o.comment ? 'Комментарий' : 'Добавить комментарий'}</span>${esc(o.comment)}</span>${icon('edit')}`,'ob-comment ob-row ob-panel')+
       `<div class="ob-row ob-section"><h2 class="sheet-title">Состав заявки</h2>${btn('add',icon('add')+'Дополнить','ob-add ob-flex press')}</div>
       ${chips.length>1 ? `<div class="chips bleed">${chips.map(([s,i,n])=>btn('type',s+' · '+n,'chip'+(i===tab?' active':''),i)).join('')}</div>`:''}
       ${items.length ? toolbar(picked,picked?.size,items.every(p=>picked?.has(p)),btn('sort',icon('sort')+'Сортировка','ob-flex')) : ''}
@@ -284,9 +290,8 @@
   }
 
   // Шторки, списки выбора и редактирование.
-  let closeTimer, returnFocus;
+  let returnFocus;
   function sheet(title, html, sub='', small=false) {
-    clearTimeout(closeTimer);
     const opening=wrap.hidden || !wrap.classList.contains('on');
     if (opening) returnFocus=document.activeElement;
     body.innerHTML=`<div class="ob-row"><div><h2 class="sheet-title" id="sheetHeading">${esc(title)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}</div>${small?btn('clearChoice','Сбросить','teal'):''}</div>${html}`;
@@ -301,14 +306,22 @@
     focus?.focus({preventScroll:true});
     $$('.screen.on').forEach(el=>el.inert=true);
   }
-  function dismiss() {
+  function dismiss(afterClose) {
     if (!wrap.classList.contains('on')) return;
     wrap.classList.remove('on');
     wrap.classList.add('closing');
     $('#'+device.dataset.screen).inert=false;
     returnFocus?.focus({preventScroll:true});
-    clearTimeout(closeTimer);
-    closeTimer=setTimeout(()=>{wrap.hidden=true;wrap.classList.remove('closing');body.innerHTML='';}, reduced ? 0 : 420);
+    const finish = () => {
+      if (!wrap.classList.contains('closing')) return;
+      wrap.hidden=true;
+      wrap.classList.remove('closing');
+      body.innerHTML='';
+      afterClose?.();
+    };
+    const slide = $('.sheet',wrap).getAnimations().find(a=>a.transitionProperty==='transform');
+    if (slide && !reduced) slide.finished.then(finish,()=>{});
+    else finish();
   }
   let dragY;
   wrap.addEventListener('pointerdown',e=>{
@@ -567,10 +580,18 @@
         filters.status=v==='Все'?[]:[v]; picked=null; renderList();
         $('.active',list).scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced?'instant':'smooth'});
         break;
-      case 'create':
+      case 'create': {
         picked=null; renderResults();
-        options('Новая заявка',firms,'',firm=>{open(create(null,firm).id); addSheet();});
+        open(create().id);
+        const detail = page();
+        const entered = detail.getAnimations().find(a=>a.animationName==='obIn');
+        const showProducts = () => {
+          if (page()===detail && device.dataset.screen==='orders' && wrap.hidden) addSheet();
+        };
+        if (entered && !reduced) entered.finished.then(showProducts,()=>{});
+        else showProducts();
         break;
+      }
       case 'filters': draft={...filters}; push('filters'); break;
       case 'resetList': query=''; searching=false; filters=defaults(); picked=null; renderList(); break;
       case 'reset': draft=defaults(); renderPage(); break;
@@ -660,8 +681,13 @@
         toggle(selected,transfer.items[n]); $('i',el).outerHTML=box(selected.has(transfer.items[n]));
         $('[data-action="import"]',body).disabled=!selected.size; break;
       case 'import': append(current,selected); tab=[...selected][0].type; dismiss(); renderPage(); refreshHome(); break;
-      case 'calc':
-        dismiss(); leaveDetail(()=>{T.switchTo('catalog'); $('#openCalc').click();}); break;
+      case 'calc': {
+        const source = page();
+        dismiss(()=>{
+          if (source===page() && device.dataset.screen==='orders') push('calc');
+        });
+        break;
+      }
       case 'checkout':
         checkout={address:current.address,point:pickupPoints[0],payment:'По счёту',pickup:false,note:''};
         picked=null; push('checkout'); break;

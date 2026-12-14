@@ -31,7 +31,7 @@
 #orders .ob-selected { border-color:var(--teal); }
 .ob-page, .ob-leaving { position:absolute; inset:0; display:flex; flex-direction:column; background:var(--white); z-index:5; animation:obIn var(--t-screen) var(--ease); }
 @keyframes obIn { from { transform:translateX(100%); } }
-:is(.ob-page,.ob-leaving) .pg-scroll { position:relative; flex:1; padding:calc(var(--top) + 8px) var(--pad) 24px; scrollbar-width:none; }
+:is(.ob-page,.ob-leaving):not([data-kind="calc"]) .pg-scroll { position:relative; flex:1; padding:calc(var(--top) + 8px) var(--pad) 24px; scrollbar-width:none; }
 .ob-footer { flex:none; background:var(--white); padding:16px var(--pad) max(40px, calc(var(--sab) + 16px)); }
 #exportBar { position:absolute; bottom:0; left:0; right:0; }
 .ob-border { border-top:1px solid var(--line); }
@@ -90,7 +90,7 @@
 #obProducts img { object-fit:contain; }
 .ob-filter-head { margin-bottom:24px; }
 .ob-filter-head + .ob-panel .ob-option { padding:16px; }
-.ob-option [role=switch] { position:relative; border-radius:14px; transition:background var(--t-base); }
+.ob-option [role=switch] { position:relative; border-radius:14px; transition:background var(--t-base) var(--ease-out); }
 .ob-option [aria-checked=true][role=switch] { background:var(--teal); }
 .ob-option [aria-checked=true][role=switch] img { opacity:0; }
 .ob-option [role=switch]::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; background:var(--white); border-radius:50%; transition:transform var(--t-base) var(--ease); }
@@ -164,10 +164,11 @@
   .ob-card .order { padding:16px; font-size:14px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #orders .ob-page { animation:none; }
   #orders *, #orders, #orderSheet * { transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
 .ob-leaving { z-index:6; animation:obOut var(--t-slow) var(--ease) both; }
-@keyframes obOut { to { transform:translateX(100%); } }
+@keyframes obOut { from { transform:var(--exit-start); } to { transform:translateX(100%); } }
 .ob-invoice-list { padding:calc(var(--top) + 8px) var(--pad) calc(140px + var(--sab)); }
 .ob-invoice-list > h1 { margin-bottom:24px; }
 .ob-sent .ob-preview + span { flex:1; }

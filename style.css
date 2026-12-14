@@ -38,19 +38,18 @@
   /* ---------- Движение (motion-токены) ----------
      Принципы: никаких перелётов и «пружинок», никаких вечных анимаций.
      Движение короткое (4–8 px), всегда вместе с прозрачностью; уход быстрее прихода.
-     --ease     — основная кривая для положения и размера: быстрый старт, долгое мягкое торможение
-                  (как системная пружина iOS без перелёта)
+     --ease     — плавный разгон и торможение
      --ease-out — прозрачность и цвет
      --ease-in  — уход элемента с экрана
      Нажатие: элемент за 100 мс чуть уменьшается (--press) и за 300 мс плавно возвращается. */
-  --ease: cubic-bezier(.32, .72, 0, 1);
-  --ease-out: cubic-bezier(.25, .1, .25, 1);
-  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease: cubic-bezier(.32, 0, .18, 1);
+  --ease-out: cubic-bezier(.28, 0, .22, 1);
+  --ease-in: cubic-bezier(.4, 0, .32, 1);
   --t-press: 100ms;
   --t-fast: 160ms;
   --t-base: 260ms;
-  --t-slow: 420ms;
-  --t-screen: 500ms;
+  --t-slow: 320ms;
+  --t-screen: 380ms;
   --press: .97;
 }
 
@@ -97,15 +96,10 @@ p, h1, h2 { font-weight: inherit; }
 #home { background: #2a2420; }
 .hs { position: absolute; left: 50%; top: 0; width: 402px; height: 874px; transform-origin: 50% 0; transform: translateX(-50%) scale(var(--hs, 1)); }
 .hs-bg { width: 402px; height: 874px; }
-.hs-app { position: absolute; left: 21px; top: 480px; width: 80px; height: 92px; }
-.hs-icon {
-  position: absolute; left: 8.7px; top: 2.7px; width: 62.6px; height: 62.6px; border-radius: 14px;
-  background: var(--teal); display: grid; place-items: center;
-  transition: transform var(--t-slow) var(--ease), filter var(--t-base) var(--ease-out);
-}
-.hs-icon img { width: 38px; height: auto; }
-.hs-label { display: none; }
-.hs-app:active .hs-icon { transform: scale(.94); filter: brightness(.82); transition-duration: var(--t-press); }
+/* Иконка и подпись уже на снимке 402×874. От её границ раскрывается сплэш. */
+.hs-app { position: absolute; left: 22px; top: 491px; width: 80px; height: 86px; }
+.hs-icon { position: absolute; left: 8px; top: 0; width: 64px; height: 64px; border-radius: 16px; transition: background-color var(--t-fast) var(--ease); }
+.hs-app:active .hs-icon { background: rgba(0, 0, 0, .14); }
 
 /* ---------- 2. Splash ---------- */
 #splash { background: var(--teal); display: grid; place-items: center; z-index: 5; }
@@ -217,7 +211,7 @@ p, h1, h2 { font-weight: inherit; }
 .calc .chips { margin-bottom: 4px; }
 .calc-card {
   position: relative; width: 192px; height: 192px; border-radius: 24px; background: var(--teal-light); overflow: hidden;
-  padding: 20px; display: block; font-size: 16px; line-height: 1; letter-spacing: -.32px;
+  padding: 20px; display: flex; align-items: flex-start; font-size: 16px; line-height: 1; letter-spacing: -.32px;
 }
 .calc-card > span { position: relative; display: block; }
 .calc-card img { position: absolute; }
@@ -322,24 +316,25 @@ p, h1, h2 { font-weight: inherit; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .enter { animation: rise var(--t-slow) var(--ease) backwards; animation-delay: calc(min(var(--i, 0), 6) * 30ms); }
 .out { opacity: 0 !important; transform: scale(.98) !important; transition: opacity var(--t-fast) var(--ease-in), transform var(--t-fast) var(--ease-in) !important; pointer-events: none; }
-/* смена текста/цифры: старое уходит, новое проявляется из лёгкого размытия */
-@keyframes swapIn { from { opacity: 0; transform: translateY(35%); filter: blur(3px); } }
+/* смена текста и цифр с небольшим сдвигом */
+@keyframes swapIn { from { opacity: 0; transform: translateY(35%); } }
 /* бейдж корзины: появляется из точки без перелёта; при обновлении — короткий мягкий импульс */
 @keyframes badgeIn { from { opacity: 0; transform: scale(.4); } }
 @keyframes nudge { 40% { transform: scale(1.25); } }
 .badge.pop { animation: badgeIn var(--t-base) var(--ease) both; }
 .badge.bump { animation: nudge var(--t-slow) var(--ease); }
 
-#search { background: var(--white); z-index: 7; --kb: 0px; --head: calc(var(--top) + 2px + 56px + 12px); }
-#search.opening { animation: fadeIn var(--t-base) var(--ease-out) both; }
-#search.closing { animation: fadeOut var(--t-base) var(--ease-in) 80ms both; }
+#search { background: var(--white); --kb: 0px; --head: calc(var(--top) + 2px + 56px + 12px);
+  z-index: 12; opacity: 0; transition: opacity var(--t-base) var(--ease); }
+#search.on { opacity: 1; }
+#search.closing { opacity: 0; transition-duration: var(--t-fast); }
+#search .sh-row { opacity: 0; transition: opacity var(--t-press) var(--ease); }
+#search.on:not(.closing) .sh-row { opacity: 1; transition: opacity var(--t-fast) var(--ease) 100ms; }
 @keyframes fadeIn { from { opacity: 0; } }
-@keyframes fadeOut { to { opacity: 0; } }
 
 /* шапка с полем */
 .sh { position: absolute; z-index: 3; left: 0; right: 0; top: 0; padding: calc(var(--top) + 2px) var(--pad) 12px; }
 .sh-bg { position: absolute; inset: 0; background: var(--surface); }
-#search.opening .sh-bg { animation: fadeIn var(--t-slow) var(--ease-out) both; }
 .sh-row { position: relative; display: flex; align-items: center; gap: 16px; }
 .sfield {
   flex: 1; min-width: 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; cursor: text;
@@ -364,8 +359,6 @@ p, h1, h2 { font-weight: inherit; }
 .sfield.has .sf-clear:active { opacity: .5; transition-duration: 0s; }
 .sh-cancel { flex: none; color: var(--teal); font-size: 16px; line-height: 1; padding: 8px 0 8px 4px; margin: -8px 0; transition: opacity var(--t-base) var(--ease-out); }
 .sh-cancel:active { opacity: .4; transition-duration: 0s; }
-#search.opening .sh-cancel { animation: cancelIn var(--t-slow) var(--ease) 60ms backwards; }
-@keyframes cancelIn { from { opacity: 0; transform: translateX(8px); } }
 
 /* прокручиваемая область */
 .sscroll {
@@ -425,13 +418,13 @@ p, h1, h2 { font-weight: inherit; }
 .ccard .btn-cart, .scard .btn-cart { position: relative; flex: none; max-width: none; display: grid; place-items: center; overflow: hidden; }
 .ccard .btn-cart { padding: 10px 12px; }
 .scard .btn-cart { width: 125px; }
-/* «В корзину» → «В корзине»: подписи меняются перекрёстно, с небольшим сдвигом и размытием */
+/* «В корзину» → «В корзине»: подписи меняются перекрёстно, с небольшим сдвигом */
 .bc-a, .bc-b {
   grid-area: 1 / 1; display: flex; align-items: center; gap: 5px; white-space: nowrap;
   transition: transform var(--t-slow) var(--ease), opacity var(--t-base) var(--ease-out), filter var(--t-base) var(--ease-out);
 }
-.bc-b { opacity: 0; transform: translateY(40%); filter: blur(2px); }
-.btn-cart.added .bc-a { opacity: 0; transform: translateY(-40%); filter: blur(2px); }
+.bc-b { opacity: 0; transform: translateY(40%); }
+.btn-cart.added .bc-a { opacity: 0; transform: translateY(-40%); }
 .btn-cart.added .bc-b { opacity: 1; transform: none; filter: none; }
 .bc-b svg { stroke-dasharray: 16; stroke-dashoffset: 16; }
 .btn-cart.added .bc-b svg { stroke-dashoffset: 0; transition: stroke-dashoffset var(--t-slow) var(--ease-out) 120ms; }
@@ -452,7 +445,7 @@ p, h1, h2 { font-weight: inherit; }
 /* меню раскрывается из угла кнопки, как контекстное меню iOS: масштаб + прозрачность, без перелёта */
 .sortmenu {
   position: absolute; z-index: 5; right: 0; top: calc(100% + 10px); min-width: 232px; padding: 6px;
-  background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  background: var(--white);
   border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgba(29, 32, 32, .12), 0 2px 6px rgba(29, 32, 32, .06);
   transform-origin: calc(100% - 16px) 0; animation: menuIn var(--t-slow) var(--ease) both;
 }
@@ -514,7 +507,7 @@ p, h1, h2 { font-weight: inherit; }
 /* «Все результаты · N» над клавиатурой */
 .allres {
   position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: calc(var(--kb) + 16px); height: 56px; border-radius: 12px;
-  background: var(--teal); color: var(--white); font-size: 16px; text-align: center; box-shadow: 0 8px 24px rgba(0, 168, 189, .24);
+  background: var(--teal); color: var(--white); font-size: 16px; text-align: center;
   opacity: 0; transform: translateY(12px);
   transition: bottom var(--t-slow) var(--ease), opacity var(--t-fast) var(--ease-in), transform var(--t-fast) var(--ease-in), filter var(--t-base) var(--ease-out);
 }
@@ -533,7 +526,7 @@ p, h1, h2 { font-weight: inherit; }
 @media (min-width: 600px) and (hover: hover) { .fakekb { display: block; } }
 
 @media (prefers-reduced-motion: reduce) {
-  #search *, #search, .chip-ind, .chip, .snackbar { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .sheet-wrap *, .screen.tabin, #search *, #search, .chip-ind, .chip, .snackbar { animation-duration: .01ms !important; animation-delay: 0s !important; transition-delay: 0s !important; transition-duration: .01ms !important; }
 }
 
 
@@ -566,13 +559,13 @@ p, h1, h2 { font-weight: inherit; }
 .pg-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .pg-scroll::-webkit-scrollbar { display: none; }
 
-/* кнопка «назад»: серая 36 (771:9629) и белая 56 — в шапке категории, рядом с полем */
+/* кнопка «назад»: серая 36 (771:9629) и прозрачная — в шапке категории, рядом с полем */
 .back {
   flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--surface); display: grid; place-items: center;
   transition: transform var(--t-slow) var(--ease), filter var(--t-base) var(--ease-out);
 }
 .back:active { transform: scale(.95); filter: brightness(.95); transition-duration: var(--t-press); }
-.back-w { width: 56px; height: 56px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
+.back-list { width: 48px; height: 56px; margin: 0 -12px; background: transparent; }
 
 /* 5.1 разводящая (891:19880) */
 .croot { padding: calc(var(--top) + 8px) var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 20px; }
@@ -611,12 +604,16 @@ p, h1, h2 { font-weight: inherit; }
 
 /* 5.1b калькуляторы (875:10651) */
 .ccalc { padding: 24px var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 16px; }
-.ccalc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ccalc-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ccalc-grid .calc-card { width: 100%; height: auto; aspect-ratio: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 .ccalc-grid .calc-card > span:first-child { z-index: 1; }
 .ccalc-grid .ill-window { left: 42.71%; top: 22.4%; width: 44.27%; height: 75%; }
 .ccalc-grid .ill-drawer { left: 19.53%; top: 37.71%; width: 73.44%; height: 56.77%; }
 .ccalc-grid .ill-facade { left: 23.96%; top: 33.33%; width: 66.67%; height: 63.02%; }
+@container (max-width: 364px) {
+  .ccalc-grid .calc-card { padding: 16px; }
+  .ccalc-grid .ill-window { top: 50px; height: calc(100% - 54px); width: auto; right: 12%; left: auto; }
+}
 .calc-card > .ill-paint { position: absolute; inset: 0; pointer-events: none; }
 .ill-paint > span { position: absolute; }
 .ill-paint > span img { position: absolute; max-width: none; }
@@ -636,24 +633,24 @@ p, h1, h2 { font-weight: inherit; }
 .csub-title { font-size: 20px; line-height: 1; letter-spacing: -.4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pg-sub .crows { padding: 24px var(--pad) calc(150px + var(--sab)); }
 
-/* 5.3 категория: бежевая шапка с иллюстрацией и чипсами-подкатегориями */
+/* 5.3 категория: баннер и быстрые фильтры (902:3888) */
 .chero {
-  position: relative; height: calc(var(--top) + 412px); overflow: hidden; border-radius: 0 0 24px 24px;
+  position: relative; height: calc(var(--top) + 338px); overflow: hidden; border-radius: 0 0 24px 24px;
   background: var(--beige-light);
 }
 .chero-ill {
-  position: absolute; left: calc(50% - 101px); top: calc(var(--top) + 52px); width: 338px; height: 451px; object-fit: cover;
+  position: absolute; right: 0; top: calc(var(--top) + 85px); width: 277px; height: 369px; object-fit: cover;
   mix-blend-mode: multiply; pointer-events: none; will-change: transform;
 }
-.chero-row { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: calc(var(--top) + 10px); display: flex; gap: 8px; }
-.chero-text { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: calc(var(--top) + 90px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.chero-row { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: calc(var(--top) + 10px); display: flex; gap: 16px; }
+.chero-text { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: calc(var(--top) + 86px); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
 .chero-text > * { pointer-events: auto; align-self: flex-start; }
-.tlink { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1; letter-spacing: -.32px; padding: 6px 0; margin: -6px 0; transition: opacity var(--t-base) var(--ease-out); }
+.tlink { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1; letter-spacing: -.32px; transition: opacity var(--t-base) var(--ease-out); }
 .tlink:active { opacity: .45; transition-duration: 0s; }
-.fchips { position: absolute; z-index: 1; left: 0; right: 0; bottom: 24px; margin: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.fchips { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .fchips::-webkit-scrollbar { display: none; }
 .fchip {
-  flex: none; padding: 16px 14.667px; border-radius: 34px; background: var(--white); font-size: 16px; line-height: 1; letter-spacing: -.32px; white-space: nowrap;
+  flex: none; padding: 16px 14.667px; border-radius: 34px; background: var(--surface); font-size: 16px; line-height: 1; letter-spacing: -.32px; white-space: nowrap;
   transition: background-color var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out), transform var(--t-slow) var(--ease);
 }
 .fchip:active { transform: scale(var(--press)); transition-duration: var(--t-press); }
@@ -680,8 +677,8 @@ p, h1, h2 { font-weight: inherit; }
   transition: opacity var(--t-fast) var(--ease-in), transform var(--t-fast) var(--ease-in);
 }
 .cbar.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity var(--t-base) var(--ease-out), transform var(--t-slow) var(--ease); }
-.cbar .search { height: 56px; }
-.cbar-ic { flex: none; width: 24px; height: 56px; display: grid; place-items: center; margin-left: 12px; transition: opacity var(--t-base) var(--ease-out); }
+.cbar .search { height: 56px; margin-left: 8px; }
+.cbar-ic { flex: none; width: 24px; height: 56px; display: grid; place-items: center; margin-left: 8px; transition: opacity var(--t-base) var(--ease-out); }
 .cbar-ic + .cbar-ic { margin-left: 12px; }
 .cbar-ic:active { opacity: .45; transition-duration: 0s; }
 
@@ -759,8 +756,8 @@ p, h1, h2 { font-weight: inherit; }
 .cta-cart.added { background: var(--ink); }
 .cta-cart .cc-l { display: grid; }
 .cta-cart .cc-l > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; white-space: nowrap; transition: transform var(--t-slow) var(--ease), opacity var(--t-base) var(--ease-out), filter var(--t-base) var(--ease-out); }
-.cta-cart .cc-l > span + span { opacity: 0; transform: translateY(60%); filter: blur(2px); }
-.cta-cart.added .cc-l > span:first-child { opacity: 0; transform: translateY(-60%); filter: blur(2px); }
+.cta-cart .cc-l > span + span { opacity: 0; transform: translateY(60%); }
+.cta-cart.added .cc-l > span:first-child { opacity: 0; transform: translateY(-60%); }
 .cta-cart.added .cc-l > span + span { opacity: 1; transform: none; filter: none; }
 .cta-plus { flex: none; width: 56px; height: 56px; border-radius: 8px; background: var(--beige); display: grid; place-items: center; transition: transform var(--t-slow) var(--ease), filter var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out); }
 .cta-plus > * { grid-area: 1 / 1; transition: transform var(--t-base) var(--ease), opacity var(--t-fast) var(--ease-out); }
@@ -773,7 +770,7 @@ p, h1, h2 { font-weight: inherit; }
 /* 5.5 шторка «Добавить в заявку» (771:9861) */
 .sheet-wrap { position: absolute; inset: 0; z-index: 40; }
 .sheet-dim {
-  position: absolute; inset: 0; background: rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  position: absolute; inset: 0; background: rgba(0, 0, 0, .4);
   opacity: 0; transition: opacity var(--t-slow) var(--ease-out);
 }
 .sheet {
@@ -805,8 +802,8 @@ p, h1, h2 { font-weight: inherit; }
 .qty-v { min-width: 16px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; display: inline-block; }
 .qty-v.up { animation: qtyUp var(--t-base) var(--ease); }
 .qty-v.down { animation: qtyDown var(--t-base) var(--ease); }
-@keyframes qtyUp { from { opacity: 0; transform: translateY(40%); filter: blur(2px); } }
-@keyframes qtyDown { from { opacity: 0; transform: translateY(-40%); filter: blur(2px); } }
+@keyframes qtyUp { from { opacity: 0; transform: translateY(40%); } }
+@keyframes qtyDown { from { opacity: 0; transform: translateY(-40%); } }
 .req-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); touch-action: pan-y; scrollbar-width: none; }
 .req-list::-webkit-scrollbar { display: none; }
 .req {
@@ -825,5 +822,5 @@ p, h1, h2 { font-weight: inherit; }
 #reqGo { flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  #catalog *, #catalog, #main.tabin { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  #catalog *, #catalog, #main.tabin { animation-duration: .01ms !important; animation-delay: 0s !important; transition-delay: 0s !important; transition-duration: .01ms !important; }
 }

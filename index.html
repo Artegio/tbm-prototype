@@ -15,10 +15,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261214-7">
-<link rel="stylesheet" href="orders.css?v=20261214-7">
-<link rel="stylesheet" href="invoices.css?v=20261214-7">
-<link rel="stylesheet" href="goods.css?v=20261214-7">
+<link rel="stylesheet" href="style.css?v=20261214-8">
+<link rel="stylesheet" href="orders.css?v=20261214-8">
+<link rel="stylesheet" href="invoices.css?v=20261214-8">
+<link rel="stylesheet" href="goods.css?v=20261214-8">
 </head>
 <body>
 <div id="device">
@@ -35,8 +35,7 @@
     <div class="hs" id="hs">
       <img class="hs-bg" src="img/homescreen.webp" alt="" draggable="false">
       <button class="hs-app" id="appIcon" aria-label="Открыть ТБМ Онлайн">
-        <span class="hs-icon"><img src="img/ic/logo-white.svg" alt=""></span>
-        <span class="hs-label">ТБМ Онлайн</span>
+        <span class="hs-icon"></span>
       </button>
     </div>
   </section>
@@ -270,7 +269,8 @@
     </div>
 
     <!-- 5.1b Калькуляторы (875:10651) -->
-    <div class="pg" id="pg-calc" data-page="calc">
+    <div class="pg" id="pg-calc" data-page="calc"></div>
+    <template id="calcTemplate">
       <div class="pg-scroll">
         <header class="csub-head">
           <button class="back" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
@@ -298,7 +298,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </template>
 
     <!-- 5.2 Подкатегории · Фурнитура для окон (853:18657) -->
     <div class="pg" id="pg-sub" data-page="sub">
@@ -311,13 +311,13 @@
       </div>
     </div>
 
-    <!-- 5.3 Категория (771:9711) и её скролл (771:9794) -->
+    <!-- 5.3 Категория (902:3888) и её скролл (771:9794) -->
     <div class="pg" id="pg-list" data-page="list">
       <div class="pg-scroll" id="listScroll">
         <header class="chero" id="chero">
           <img class="chero-ill" id="cheroIll" src="img/catalog/hero-handles.webp" alt="" draggable="false">
           <div class="chero-row">
-            <button class="back back-w" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+            <button class="back back-list" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
             <button class="search cat-search" data-open-search>
               <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
               <span class="search-ph">Товар, артикул, расчет</span>
@@ -327,9 +327,9 @@
             <h1 class="h1">Ручки оконные</h1>
             <button class="tlink" data-todo><img src="img/catalog/download.svg" alt="" width="23" height="24">Скачать прайс</button>
           </div>
-          <div class="fchips bleed" id="fchips"></div>
         </header>
         <div class="clist">
+          <div class="fchips bleed" id="fchips"></div>
           <div class="rbar">
             <button type="button" class="rb-btn" data-todo><img src="img/search/filters.svg" alt="" width="24" height="24"><span>Фильтры</span></button>
             <div class="sortwrap">
@@ -346,7 +346,7 @@
       </div>
       <!-- шапка после прокрутки: поле + фильтры + сортировка (771:9800) -->
       <header class="cbar" id="cbar">
-        <button class="back back-w" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+        <button class="back back-list" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
         <button class="search cat-search" data-open-search>
           <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
           <span class="search-ph">Товар, артикул, расчет</span>
@@ -430,12 +430,12 @@
 
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261214-7"></script>
-<script src="search.js?v=20261214-7"></script>
-<script src="catalog-data.js?v=20261214-7"></script>
-<script src="catalog.js?v=20261214-7"></script>
-<script src="orders.js?v=20261214-7"></script>
-<script src="invoices.js?v=20261214-7"></script>
-<script src="goods.js?v=20261214-7"></script>
+<script src="app.js?v=20261214-8"></script>
+<script src="search.js?v=20261214-8"></script>
+<script src="catalog-data.js?v=20261214-8"></script>
+<script src="catalog.js?v=20261214-8"></script>
+<script src="orders.js?v=20261214-8"></script>
+<script src="invoices.js?v=20261214-8"></script>
+<script src="goods.js?v=20261214-8"></script>
 </body>
 </html>
