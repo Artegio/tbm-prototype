@@ -549,6 +549,8 @@ p, h1, h2 { font-weight: inherit; }
 .pg[data-pos="under"] { transform: translateX(-30%); visibility: visible; transition: transform var(--t-screen) var(--ease); }
 .pg[data-pos="under"]::after { opacity: .10; }
 .pg[data-pos="buried"] { transform: translateX(-30%); }
+/* страницы сами включают себе visibility — пока экран каталога не открыт, прячем их принудительно */
+#catalog:not(.on) .pg { visibility: hidden !important; }
 /* уход назад чуть быстрее прихода */
 #catalog.popping .pg { transition-duration: var(--t-slow); }
 #catalog.popping .pg::after { transition-duration: var(--t-slow); }
