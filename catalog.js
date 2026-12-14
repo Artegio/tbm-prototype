@@ -180,8 +180,14 @@
     n = Math.min(n, pushed); if (n <= 0) return;
     pushed -= n; T.eatPop = true; history.go(-n);
   }
-  addEventListener('popstate', () => {
-    if (T.eatPop) { T.eatPop = false; return; }
+  addEventListener('popstate', event => {
+    // Выход из стопки не должен закрывать экран, на который перешли.
+    if (T.eatPop) {
+      event.stopImmediatePropagation();
+      T.eatPop = false;
+      document.dispatchEvent(new Event('tbm:history-ready'));
+      return;
+    }
     if (device.dataset.screen !== 'catalog') return;
     if (!$('#reqSheet').hidden) { closeSheet(); }
     if (stack.length > 1 && pushed > 0) { pushed--; pop(); }

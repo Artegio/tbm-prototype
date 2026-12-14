@@ -281,7 +281,8 @@ p, h1, h2 { font-weight: inherit; }
 }
 .tab { position: relative; width: 24px; height: 24px; transition: opacity var(--t-base) var(--ease-out), transform var(--t-slow) var(--ease); }
 .tab::after { content: ""; position: absolute; inset: -10px; }
-.tab.active img { filter: brightness(0) invert(1); }
+/* У неактивных иконок из Figma прозрачность уже задана внутри SVG. */
+.tab.active:not([data-tab="orders"]) img { filter: drop-shadow(0 0 var(--white)) drop-shadow(0 0 var(--white)) drop-shadow(0 0 var(--white)); }
 .tab[data-tab="orders"]:not(.active) { opacity: .5; }
 .tab.active { opacity: 1; }
 .tab:active { opacity: .3; transform: scale(.92); transition-duration: var(--t-press); }

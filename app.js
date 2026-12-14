@@ -8,6 +8,16 @@
                      matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   const desktop = () => matchMedia('(min-width: 600px) and (hover: hover)').matches;
 
+  $$('.tabbar').forEach(bar => {
+    const screen = bar.closest('.screen').id;
+    bar.setAttribute('aria-label', 'Основные разделы');
+    bar.append($('#tabTemplate').content.cloneNode(true));
+    const active = $(`[data-tab="${screen === 'search' ? 'main' : screen}"]`, bar);
+    if (!active) return;
+    active.classList.add('active');
+    active.setAttribute('aria-current', 'page');
+  });
+
   // ---------- layout helpers ----------
   function layout() {
     const W = desktop() ? 440 : window.innerWidth;
@@ -158,7 +168,7 @@
   // everything not built yet
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-todo]');
-    if (t && ['main', 'search', 'catalog'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
+    if (t && ['main', 'search', 'catalog', 'orders', 'invoices'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
   });
 
   // то, что нужно модулю поиска (search.js)

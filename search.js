@@ -373,11 +373,13 @@
   window.TBM.openSearch = open;
   window.TBM.closeSearchNow = () => {
     if (device.dataset.screen !== 'search') return;
-    if (S.pushed) { S.pushed = false; window.TBM.eatPop = true; history.back(); }
+    const pop = S.pushed;
+    S.pushed = false;
+    input.blur();
     closeNow();
+    return pop;
   };
   cancelBtn.addEventListener('click', cancel);
-  $('#sHome').addEventListener('click', cancel);
   addEventListener('popstate', () => { if (device.dataset.screen === 'search') { S.pushed = false; closeAnimated(); } });
   document.addEventListener('tbm:home', () => { S.pushed = false; closeNow(); });
 })();
