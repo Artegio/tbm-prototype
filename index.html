@@ -15,8 +15,9 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261214-6">
-<link rel="stylesheet" href="orders.css?v=20261214-6">
+<link rel="stylesheet" href="style.css?v=20261214-7">
+<link rel="stylesheet" href="orders.css?v=20261214-7">
+<link rel="stylesheet" href="goods.css?v=20261214-7">
 </head>
 <body>
 <div id="device">
@@ -99,7 +100,7 @@
               <button class="row" data-todo><span>Снят с резерва</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
             </div>
           </div>
-          <button class="row" data-todo><span>Мои товары</span><span class="val">46 <img src="img/ic/chev-right.svg" alt=""></span></button>
+          <button class="row" data-tab="goods"><span>Мои товары</span><span class="val"><span id="goodsCount"></span> <img src="img/ic/chev-right.svg" alt=""></span></button>
           <button class="row" data-todo><span>Рекламации</span><span class="val">3 <img src="img/ic/chev-right.svg" alt=""></span></button>
           <button class="row" data-todo><span>Дефицит</span><span class="val">2 <img src="img/ic/chev-right.svg" alt=""></span></button>
         </section>
@@ -397,6 +398,25 @@
     </div>
   </div>
 
+  <!-- Мои товары (778:10477) -->
+  <section class="screen" id="goods" aria-label="Мои товары">
+    <div class="pg-scroll" id="goodsList">
+      <h1 class="h1">Мои товары</h1>
+      <label class="g-search ob-flex">
+        <img src="img/orders/search.svg" alt="">
+        <input type="search" placeholder="Найти среди моих товаров" aria-label="Название или артикул">
+      </label>
+      <div class="chips">
+        <button class="chip active" data-g="goods">Товары</button>
+        <button class="chip" data-g="cuts">Распил</button>
+      </div>
+      <div class="ob-row ob-tools"></div>
+      <div class="ob-stack" id="goodsRows"></div>
+    </div>
+    <nav class="tabbar"></nav>
+    <div id="goodsPages"></div>
+  </section>
+
   <!-- Общая навигация (885:10587) -->
   <template id="tabTemplate">
     <button class="tab" data-tab="main" aria-label="Главная"><img src="img/orders/home.svg" alt=""></button>
@@ -409,10 +429,11 @@
 
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261214-6"></script>
-<script src="search.js?v=20261214-6"></script>
-<script src="catalog-data.js?v=20261214-6"></script>
-<script src="catalog.js?v=20261214-6"></script>
-<script src="orders.js?v=20261214-6"></script>
+<script src="app.js?v=20261214-7"></script>
+<script src="search.js?v=20261214-7"></script>
+<script src="catalog-data.js?v=20261214-7"></script>
+<script src="catalog.js?v=20261214-7"></script>
+<script src="orders.js?v=20261214-7"></script>
+<script src="goods.js?v=20261214-7"></script>
 </body>
 </html>

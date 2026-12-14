@@ -691,7 +691,13 @@
   document.addEventListener('tbm:home',()=>{
     stack.length=0; pages.innerHTML=''; list.inert=false; picked=current=null; dismiss(); refresh();
   });
-  T.orders={has:id=>!!byId(id),open,onTab,drafts,addProduct};
+  // Если отдельный модуль счетов не подключён, показываем историю по заявкам.
+  function purchaseHistory() {
+    return orders.filter(o=>o.firm===firms[0] && o.state).map(o=>({
+      firm:0,order:o.id,orderDate:o.created,lines:o.items
+    }));
+  }
+  T.orders={has:id=>!!byId(id),open,onTab,drafts,addProduct,purchaseHistory};
   refresh();
   document.addEventListener('DOMContentLoaded',refreshInvoiceList);
 })();

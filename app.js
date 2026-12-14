@@ -143,14 +143,23 @@
 
   // «В корзину» и «+» в заявку — на любом экране, делегированием (карточки поиска рисуются из JS)
   let cart = 0;
+  function cartBadge(added) {
+    cart += added;
+    $$('.badge').forEach(x => {
+      const was = x.hidden;
+      x.hidden = !cart;
+      if (!cart) return;
+      if (!was) bump(x);
+      else { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+    });
+  }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-cart]');
     if (b) {
       if (b.classList.contains('added')) { toast('Товар уже в корзине'); return; }
-      cart++;
+      cartBadge(1);
       b.classList.add('added');
       if (!b.querySelector('.bc-a')) b.textContent = 'В корзине';
-      $$('.badge').forEach(x => { const was = x.hidden; x.hidden = false; if (!was) bump(x); else { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); } });
       toast('Товар добавлен в корзину');
       return;
     }
@@ -168,11 +177,11 @@
   // everything not built yet
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-todo]');
-    if (t && ['main', 'search', 'catalog', 'orders', 'invoices'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
+    if (t && ['main', 'search', 'catalog', 'orders', 'invoices', 'goods'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
   });
 
   // то, что нужно модулю поиска (search.js)
-  window.TBM = { device, toast, desktop, standalone, bump, screens, eatPop: false };
+  window.TBM = { cartBadge, device, toast, desktop, standalone, bump, screens, eatPop: false };
 
   // long press on the hero → back to the phone home screen (handy in full-screen mode, where there is no reload)
   let lp;

@@ -230,7 +230,7 @@
   })();
 
   // ---------- переключение вкладок ----------
-  const tabs = { main, catalog: cat, orders: $('#orders'), invoices: $('#invoices') };
+  const tabs = { main, catalog: cat, orders: $('#orders'), invoices: $('#invoices'), goods: $('#goods') };
   function switchTo(name) {
     const searchPop = device.dataset.screen === 'search' && T.closeSearchNow();
     const from = device.dataset.screen;
@@ -505,11 +505,13 @@
     const pr = $('#reqPrice'), t = money(R.p.price * R.qty);
     if (pr.textContent !== t) { pr.textContent = t; if (dir) { pr.classList.remove('swap'); void pr.offsetWidth; pr.classList.add('swap'); } }
   }
-  function openSheet(p) {
+  T.requestProduct = openSheet;
+  function openSheet(p, qty = 1) {
+    device.append(wrap);
     R.p = p;
-    $('#reqImg').src = img(p); $('#reqName').textContent = p.name;
+    $('#reqImg').src = p.photo || img(p); $('#reqName').textContent = p.name;
     $('#reqPrice').textContent = '';
-    setQty(1);
+    setQty(qty);
     // по умолчанию — последняя заявка в работе
     R.sel = T.orders.drafts()[1]?.id || 'new';
     renderOrders(); reqList.scrollTop = 0;
