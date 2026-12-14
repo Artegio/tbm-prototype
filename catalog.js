@@ -21,24 +21,66 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 
-  const ROOT = ['Автоматика для дверей и окон', 'Всё для мебели', 'Алюминиевые конструкции', 'Клеевые материалы', 'Лаки и краски',
-    'Материалы для дверей', 'Материалы для дизайнеров', 'Материалы для окон', 'Материалы для стеклопакетов', 'Монтажные материалы и подоконники'];
-  const SUB = ['Все товары раздела', 'Фурнитура для ПВХ окон', 'Фурнитура для деревянных окон', 'Ручки оконные', 'Москитные системы',
-    'Уплотнители', 'Подоконники', 'Отливы и откосы', 'Инструмент для монтажа'];
+  // 27 категорий (891:19960) и 24 подкатегории «Фурнитура для окон» (853:18737): [название, спрайт, [left, top, width, height], box?]
+  const ROOT = [
+    ['Распродажа', 0, ['-31.08%', '-3.38%', '291.89%', '518.92%']],
+    ['Фурнитура для окон', 0, ['-168.12%', '-2.35%', '289.93%', '515.44%']],
+    ['Мебельные комплектующие', 1, ['-158.67%', '-1.33%', '288%', '512%']],
+    ['Алюминиевые системы ALUMARK', 1, ['-32.99%', '-103.74%', '293.88%', '522.45%'], 'c'],
+    ['Фурнитура для дверей', 0, ['-18.39%', '-123.44%', '248.28%', '600%'], [4, 9.29, 40, 29.425]],
+    ['Автоматика', 1, ['-34.14%', '-3.1%', '297.93%', '529.66%']],
+    ['Водоотводные профили', 0, ['-138.51%', '-107.04%', '248.28%', '540.85%'], [4, 7.68, 40, 32.644]],
+    ['Дерево-алюминиевая система', 0, ['-20.97%', '-188.71%', '278.71%', '495.48%']],
+    ['Бытовая техника', 0, ['-160.39%', '-190.91%', '280.52%', '498.7%']],
+    ['Комплектующие для\u00a0москитных\u00a0сеток', 0, ['-20.59%', '-290.52%', '282.35%', '501.96%']],
+    ['Комплектующие для\u00a0раздвижных\u00a0конструкций', 0, ['-158.97%', '-282.05%', '276.92%', '492.31%']],
+    ['Клей', 1, ['-164.38%', '-104.79%', '295.89%', '526.03%'], 'c'],
+    ['Крепёж', 0, ['-15.87%', '-354.19%', '258.68%', '459.88%']],
+    ['Лаки, краски', 1, ['-25.66%', '-193.42%', '284.21%', '505.26%'], 'c'],
+    ['Монтажные материалы', 1, ['-162.26%', '-385.48%', '278.71%', '495.48%'], 'c'],
+    ['Оборудование, инструмент', 0, ['-149.37%', '-370.63%', '270%', '480%']],
+    ['Отделочные материалы', 2, ['-23.51%', '0.33%', '286.09%', '508.61%']],
+    ['Откосы и\u00a0сэндвич-панели', 2, ['-135.06%', '-5.71%', '248.28%', '548.57%'], [4, 7.91, 40, 32.184]],
+    ['Подоконники, наружные отливы', 2, ['-6.38%', '-121.87%', '229.79%', '600%'], [4, 10.38, 40, 27.234]],
+    ['Приточные клапаны и\u00a0проветриватели', 2, ['-121.05%', '-128.57%', '227.37%', '609.52%'], [4, 10.74, 40, 26.526]],
+    ['Комплектующие для\u00a0строительных алюминиевых систем', 2, ['-28.47%', '-199.31%', '300%', '533.33%']],
+    ['Профили и\u00a0комплектующие для\u00a0балконного остекления', 2, ['-126.92%', '-178.39%', '237.36%', '495.48%'], [4, 6.97, 40, 34.066]],
+    ['Система СТАРТ для\u00a0деревянных\u00a0окон', 2, ['-19.87%', '-272.44%', '276.92%', '492.31%']],
+    ['Стеклопакетные комплектующие', 3, ['-21.9%', '-391.18%', '282.35%', '501.96%'], 'c'],
+    ['Уплотнители для\u00a0окон и\u00a0дверей', 2, ['-139.94%', '-308.16%', '255.62%', '544.68%'], [4, 7.31, 40, 33.373]],
+    ['ПВХ профили и\u00a0дополнительные\u00a0элементы', 2, ['-17.46%', '-340.53%', '255.62%', '454.44%']],
+    ['Каталоги и\u00a0листовки', 2, ['-108.71%', '-327.71%', '214.93%', '438.86%'], [4, 6.59, 40, 34.826]],
+  ];
+  const SUB = [
+    ['Все товары раздела', 1, ['-183.93%', '-270.83%', '285.71%', '380.95%']],
+    ['Фурнитура оконная INTERNIKA', 0, ['-1.28%', '-1.28%', '307.69%', '410.26%']],
+    ['Фурнитура оконная ELEMENTIS', 0, ['-108.39%', '-4.36%', '322.15%', '429.53%']],
+    ['Гарнитуры для\u00a0балконной двери', 0, ['-206.41%', '-1.28%', '307.69%', '410.26%']],
+    ['Замки детские для\u00a0окон', 0, ['-15.44%', '-122.79%', '352.94%', '470.59%']],
+    ['Запоры (приводы) для\u00a0окон и\u00a0балконных дверей', 0, ['-102.87%', '-112.16%', '305.73%', '432.43%'], [4, 5.15, 40, 37.707]],
+    ['Инструмент для\u00a0оконной\u00a0фурнитуры', 0, ['-216.89%', '-106.95%', '317.88%', '423.84%']],
+    ['Комплекты фурнитуры для\u00a0окон', 0, ['-1.92%', '-208.94%', '307.69%', '423.84%'], [4, 4.64, 40, 38.718]],
+    ['Накладки декоративные для\u00a0оконной фурнитуры', 0, ['-126.64%', '-238.32%', '350.36%', '467.15%']],
+    ['Ножницы оконной фурнитуры', 0, ['-204.14%', '-199.04%', '305.73%', '407.64%']],
+    ['Оборудование для\u00a0обработки алюминиевого профиля под\u00a0установку оконной фурнитуры', 0, ['1.2%', '-292.5%', '289.16%', '400%'], [4, 4.72, 40, 38.554]],
+    ['Переключатели угловые фурнитуры для\u00a0окон', 0, ['-110.53%', '-313.82%', '315.79%', '421.05%']],
+    ['Петли фурнитуры для\u00a0окон', 0, ['-225.17%', '-324.48%', '331.03%', '441.38%']],
+    ['Планки ответные фурнитуры\u00a0для\u00a0окон', 1, ['-10.28%', '-8.16%', '340.43%', '453.9%']],
+    ['Прижимы средние фурнитуры\u00a0для\u00a0окон', 1, ['-143.55%', '-12.1%', '387.1%', '516.13%']],
+    ['Ручки оконные', 1, ['-204.49%', '-1.28%', '307.69%', '410.26%']],
+    ['Соединители фурнитуры для\u00a0окон', 1, ['-4.17%', '-111.11%', '333.33%', '444.44%']],
+    ['Средние запоры фурнитуры\u00a0для\u00a0окон', 1, ['-118.53%', '-122.52%', '335.66%', '488.55%'], [4, 5.68, 40, 36.643]],
+    ['Тяги соединительные фурнитуры\u00a0для\u00a0окон', 1, ['-220.75%', '-140.91%', '326.53%', '528.93%'], [4, 7.54, 40, 32.925]],
+    ['Шаблоны для\u00a0оконной\u00a0фурнитуры', 1, ['-3.25%', '-200.65%', '311.69%', '415.58%']],
+    ['Шпингалеты фурнитуры для\u00a0окон', 1, ['-97.24%', '-181.29%', '294.48%', '392.64%']],
+    ['Дополнительные элементы фурнитуры для\u00a0окон', 1, ['-238.41%', '-226.09%', '347.83%', '463.77%']],
+    ['Элементы приемные / планки для\u00a0оконных ручек', 1, ['-6.74%', '-334.4%', '340.43%', '453.9%']],
+    ['Блокираторы для\u00a0окон', 1, ['-111.33%', '-311.33%', '320%', '426.67%']],
+  ];
   const FILTERS = [
     { k: 'roto', t: 'Ручки ROTO' }, { k: 'hoppe', t: 'Ручки HOPPE' }, { k: 'internika', t: 'Internika' },
     { k: 'key', t: 'С ключом' }, { k: 'button', t: 'С кнопкой' }, { k: 'sliding', t: 'Для раздвижных' }, { k: 'stock', t: 'В наличии' },
   ];
-  // заявки текущей фирмы (те же номера, что на главной)
-  const ORDERS = [
-    { id: 'new', t: 'Новая заявка', s: 'От ИП Прохоров А. В.' },
-    { id: '441', n: 12, sum: 48310 }, { id: '440', n: 29, sum: 56948 }, { id: '438', n: 3, sum: 6120 },
-    { id: '437', n: 8, sum: 12410 }, { id: '435', n: 5, sum: 9874.6 }, { id: '432', n: 17, sum: 31245.5 }, { id: '429', n: 2, sum: 3480 },
-  ];
-  let nextOrder = 442;
-  const ordTitle = o => o.t || 'tbm-2026/' + o.id;
-  const ordSub = o => o.s || `${o.draft ? 'Черновик' : 'В работе'} · ${o.n} ${plural(o.n, 'позиция', 'позиции', 'позиций')} · ${money(o.sum)}`;
-
   // ---------- шаблоны ----------
   const CHECK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
   const OK16 = '<svg class="bp-ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
@@ -182,39 +224,70 @@
   })();
 
   // ---------- переключение вкладок ----------
+  const tabs = { main, catalog: cat, orders: $('#orders'), invoices: $('#invoices') };
   function switchTo(name) {
-    const cur = device.dataset.screen;
-    if (cur === 'search') { if (name === 'catalog' && T.closeSearchNow) T.closeSearchNow(); else return; }
+    const searchPop = device.dataset.screen === 'search' && T.closeSearchNow();
     const from = device.dataset.screen;
+    if (!tabs[from] || !tabs[name]) return;
     if (from === name) {
-      // повторный тап по «Каталогу» — в корень раздела, как в iOS
-      if (name === 'catalog') { if (stack.length > 1) { eatHistory(pushed); pop(stack.length - 1); } else $('.pg-scroll', stack[0]).scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+      if (searchPop) { T.eatPop = true; history.back(); return; }
+      if (name === 'catalog' && stack.length > 1) { eatHistory(pushed); pop(stack.length - 1); }
+      else $('.pg-scroll, .scroll', tabs[name]).scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       return;
     }
-    if (from !== 'main' && from !== 'catalog') return;
-    const inEl = name === 'catalog' ? cat : main, outEl = name === 'catalog' ? main : cat;
-    if (name === 'main') eatHistory(pushed);
-    inEl.classList.remove('tabin'); inEl.classList.add('on'); void inEl.offsetWidth; inEl.classList.add('tabin');
-    device.dataset.screen = name;
+    // Закрываем историю поиска и каталога одним переходом.
+    if (searchPop) pushed++;
+    if (pushed) eatHistory(name === 'catalog' ? Number(searchPop) : pushed);
     clearTimeout(switchTo.t);
-    switchTo.t = setTimeout(() => { outEl.classList.remove('on'); inEl.classList.remove('tabin'); }, reduce ? 0 : T_BASE + 20);
+    for (const [key, screen] of Object.entries(tabs)) {
+      screen.classList.remove('tabin');
+      screen.classList.toggle('on', key === name || key === from);
+      screen.inert = key !== name;
+    }
+    device.dataset.screen = name;
+    T.orders?.onTab(name);
+    const incoming = tabs[name];
+    void incoming.offsetWidth;
+    incoming.classList.add('tabin');
+    switchTo.t = setTimeout(() => {
+      tabs[from].classList.remove('on');
+      incoming.classList.remove('tabin');
+    }, reduce ? 0 : T_BASE + 20);
   }
+  T.switchTo = switchTo;
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab]'); if (!t) return;
     switchTo(t.dataset.tab);
   });
   document.addEventListener('tbm:home', () => {
-    cat.classList.remove('on', 'tabin'); pushed = 0; closeSheet(true);
+    clearTimeout(switchTo.t);
+    Object.values(tabs).forEach(screen => { screen.classList.remove('on', 'tabin'); screen.inert = false; });
+    pushed = 0; closeSheet(true);
     while (stack.length > 1) { const p = stack.pop(); p.dataset.pos = 'next'; if (p.classList.contains('pp')) p.remove(); }
     layoutStack();
   });
 
-  // ---------- 5.1 / 5.2 списки разделов ----------
-  const row = (t, todo) => `<li><button class="crow"${todo ? ' data-todo="Раздел наполним в следующей итерации"' : ''} data-row="${esc(t)}"><span class="crow-ic"></span><span class="crow-t">${esc(t)}</span><img src="img/catalog/chev.svg" alt="" width="20" height="20"></button></li>`;
-  $('#rootRows').innerHTML = ROOT.map(t => row(t, t !== 'Материалы для окон')).join('');
-  $('#subRows').innerHTML = SUB.map(t => row(t, t !== 'Ручки оконные')).join('');
-  $('#rootRows').addEventListener('click', e => { const r = e.target.closest('[data-row="Материалы для окон"]'); if (r) push($('#pg-sub')); });
-  $('#subRows').addEventListener('click', e => { const r = e.target.closest('[data-row="Ручки оконные"]'); if (r) { renderList(true); push($('#pg-list')); } });
+  // ---------- 5.1 / 5.1b / 5.2 списки разделов и калькуляторы ----------
+  function row([t, s, [l, top, w, h], box], prefix) {
+    const cls = box === 'c' ? 'crow-box c' : 'crow-box';
+    const bStyle = Array.isArray(box) ? ` style="left:${box[0]}px;top:${box[1]}px;width:${box[2]}px;height:${box[3]}px"` : '';
+    const iStyle = `left:${l};top:${top};width:${w};height:${h}`;
+    return `<li><button type="button" class="crow" data-row="${esc(t)}"><span class="crow-ic"><span class="${cls}"${bStyle}><img src="img/catalog/${prefix}-${s}.png" alt="" style="${iStyle}"></span></span><span class="crow-t">${esc(t)}</span><img class="crow-chev" src="img/catalog/chev.svg" alt="" width="20" height="20"></button></li>`;
+  }
+  $('#rootRows').innerHTML = ROOT.map(r => row(r, 'cat-sprite')).join('');
+  $('#subRows').innerHTML = SUB.map(r => row(r, 'sub-sprite')).join('');
+  $('#openCalc').addEventListener('click', () => { $('.pg-scroll', $('#pg-calc')).scrollTop = 0; push($('#pg-calc')); });
+  $('#rootRows').addEventListener('click', e => {
+    if (!e.target.closest('.crow')) return;
+    $('.pg-scroll', $('#pg-sub')).scrollTop = 0;
+    push($('#pg-sub'));
+  });
+  $('#subRows').addEventListener('click', e => {
+    if (!e.target.closest('.crow')) return;
+    renderList(true);
+    $('#listScroll').scrollTop = 0;
+    push($('#pg-list'));
+  });
   cat.addEventListener('click', e => {
     if (e.target.closest('[data-back]')) { back(); return; }
     const s = e.target.closest('[data-open-search]');
@@ -415,8 +488,8 @@
   const wrap = $('#reqSheet'), sheet = $('.sheet', wrap), reqList = $('#reqList');
   const R = { p: null, qty: 1, sel: '441' };
   function renderOrders() {
-    reqList.innerHTML = ORDERS.map(o => `<button type="button" class="req${o.id === 'new' ? ' new' : ''}" role="radio" aria-checked="${o.id === R.sel}" data-o="${o.id}">
-      <span class="req-tt"><span>${esc(ordTitle(o))}</span><small>${esc(ordSub(o))}</small></span><i class="radio"></i></button>`).join('');
+    reqList.innerHTML = T.orders.drafts().map(o => `<button type="button" class="req${o.id === 'new' ? ' new' : ''}" role="radio" aria-checked="${o.id === R.sel}" data-o="${o.id}">
+      <span class="req-tt"><span>${esc(o.title)}</span><small>${esc(o.subtitle)}</small></span><i class="radio"></i></button>`).join('');
   }
   function setQty(q, dir) {
     R.qty = Math.max(1, Math.min(999, q));
@@ -432,7 +505,7 @@
     $('#reqPrice').textContent = '';
     setQty(1);
     // по умолчанию — последняя заявка в работе
-    R.sel = ORDERS.find(o => o.id !== 'new').id;
+    R.sel = T.orders.drafts()[1]?.id || 'new';
     renderOrders(); reqList.scrollTop = 0;
     clearTimeout(closeSheet.t);
     wrap.classList.remove('closing'); wrap.hidden = false; sheet.style.removeProperty('--drag'); void wrap.offsetWidth;
@@ -456,14 +529,12 @@
     $$('[data-o]', reqList).forEach(x => x.setAttribute('aria-checked', x === b));
   });
   $('#reqGo').addEventListener('click', () => {
-    const p = R.p, add = p.price * R.qty;
-    let o = ORDERS.find(x => x.id === R.sel);
-    if (o.id === 'new') { o = { id: String(nextOrder++), n: 0, sum: 0, draft: true }; ORDERS.splice(1, 0, o); }
-    o.n += 1; o.sum += add;
+    const p = R.p;
+    const o = T.orders.addProduct(R.sel, p, R.qty);
     inReq.add(p.id);
     $$(`[data-req][data-pid="${p.id}"]`).forEach(x => x.classList.add('done'));
     closeSheet();
-    setTimeout(() => toast('Добавлено в заявку ' + ordTitle(o), { label: 'Открыть', fn: () => toast('Заявку откроем в следующей итерации') }), reduce ? 0 : 180);
+    setTimeout(() => toast('Добавлено в заявку ' + o.title, { label: 'Открыть', fn: () => T.orders.open(o.id) }), reduce ? 0 : 180);
   });
 
   // шторку можно смахнуть вниз

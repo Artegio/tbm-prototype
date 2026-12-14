@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261214-2">
+<link rel="stylesheet" href="style.css?v=20261214-3">
 </head>
 <body>
 <div id="device">
@@ -71,32 +71,15 @@
         <!-- Заявки -->
         <section class="block">
           <div class="block-head">
-            <h2 class="h1">Заявки</h2>
-            <button class="count" data-todo>164 <img src="img/ic/chev-right.svg" alt="" width="20" height="20"></button>
+            <h2 class="h1"><button data-tab="orders">Заявки</button></h2>
+            <button class="count" data-tab="orders"><span id="orderCount"></span> <img src="img/ic/chev-right.svg" alt="" width="20" height="20"></button>
           </div>
           <div class="chips bleed" role="tablist">
             <button class="chip active">В работе</button>
             <button class="chip">Отправленные</button>
             <button class="chip">Обработанные</button>
           </div>
-          <div class="hscroll bleed">
-            <article class="order" data-todo>
-              <div class="order-row"><div><p>tbm-2026/440</p><p>08.12.26</p></div><p class="teal">В работе</p></div>
-              <hr>
-              <div class="order-row"><div><p class="muted">Комментарий</p><p>Школа на Староволынской</p></div></div>
-              <hr>
-              <div class="order-row"><div><p class="muted">Товаров</p><p>29 шт</p></div><div class="right"><p class="muted">Сумма</p><p>56 948 ₽</p></div></div>
-              <div class="thumbs"><img src="img/thumb1.webp" alt=""><img src="img/thumb2.webp" alt=""><img src="img/thumb3.webp" alt=""><img src="img/thumb4.webp" alt=""><img src="img/thumb5.webp" alt=""><span class="more"><b>+23</b></span></div>
-            </article>
-            <article class="order" data-todo>
-              <div class="order-row"><div><p>tbm-2026/437</p><p>05.12.26</p></div><p class="teal">В работе</p></div>
-              <hr>
-              <div class="order-row"><div><p class="muted">Комментарий</p><p>Коттедж в Елизово</p></div></div>
-              <hr>
-              <div class="order-row"><div><p class="muted">Товаров</p><p>8 шт</p></div><div class="right"><p class="muted">Сумма</p><p>12 410 ₽</p></div></div>
-              <div class="thumbs"><img src="img/thumb5.webp" alt=""><img src="img/thumb2.webp" alt=""><img src="img/thumb1.webp" alt=""><img src="img/thumb4.webp" alt=""><img src="img/thumb3.webp" alt=""><span class="more"><b>+3</b></span></div>
-            </article>
-          </div>
+          <div class="hscroll bleed" id="homeOrders"></div>
         </section>
 
         <!-- Счета, мои товары, рекламации, дефицит -->
@@ -104,7 +87,7 @@
           <div class="invoices">
             <div class="row inv-title"><span>Счета</span></div>
             <div class="inv-list">
-              <button class="row" data-todo><span>Все</span><span class="val">198 <img src="img/ic/chev-right.svg" alt=""></span></button>
+              <button class="row" data-tab="invoices"><span>Все</span><span class="val"><span id="invoiceCount"></span> <img src="img/ic/chev-right.svg" alt=""></span></button>
               <button class="row" data-todo><span>Ожидает оплату</span><span class="val orange">+1 <img src="img/ic/chev-right.svg" alt=""></span></button>
               <button class="row" data-todo><span>Обработка</span><span class="val teal">+2 <img src="img/ic/chev-right.svg" alt=""></span></button>
               <button class="row" data-todo><span>Ожидание компл-ции</span><span class="val"><img src="img/ic/chev-right.svg" alt=""></span></button>
@@ -179,13 +162,7 @@
 
     <div class="top-scrim" id="topScrim"></div>
 
-    <nav class="tabbar">
-      <button class="tab active" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
-      <button class="tab" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
-    </nav>
+    <nav class="tabbar"></nav>
   </section>
 
   <!-- 4. Поиск: «Уже искали» → подсказки → выдача → ничего не найдено -->
@@ -257,13 +234,7 @@
 
     <button type="button" class="allres" id="allRes" hidden><span>Все результаты · <b id="allCount">0</b></span></button>
 
-    <nav class="tabbar stabbar" id="stabbar">
-      <button class="tab active" id="sHome" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
-      <button class="tab" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
-    </nav>
+    <nav class="tabbar stabbar" id="stabbar"></nav>
 
     <!-- Клавиатура-макет: показывается только в рамке телефона на десктопе -->
     <img class="fakekb" id="fakekb" src="img/search/keyboard.png" alt="" draggable="false" width="440" height="332">
@@ -272,26 +243,66 @@
   <!-- 5. Каталог: разделы → подразделы → категория «Ручки оконные» → карточка товара. Страницы живут стопкой, как в iOS -->
   <section class="screen" id="catalog" aria-label="Каталог">
 
-    <!-- 5.1 Разводящая (771:9517) -->
+    <!-- 5.1 Разводящая (891:19880) -->
     <div class="pg" id="pg-root" data-page="root">
       <div class="pg-scroll">
         <div class="croot">
-          <h1 class="h1 croot-title">Каталог</h1>
-          <button class="search cat-search" data-open-search>
-            <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
-            <span class="search-ph">Товар, артикул, расчет</span>
-          </button>
-          <ul class="crows" id="rootRows"></ul>
+          <div class="croot-head">
+            <h1 class="h1 croot-title">Каталог</h1>
+            <button class="search cat-search" data-open-search>
+              <span class="search-plus"><img src="img/ic/plus-dark.svg" alt="" width="24" height="24"></span>
+              <span class="search-ph">Товар, артикул, расчет</span>
+            </button>
+          </div>
+          <div class="croot-body">
+            <button type="button" class="ccalc-banner" id="openCalc">
+              <span class="ccalc-banner-ic"><img src="img/catalog/calc-banner.png" alt=""></span>
+              <span class="ccalc-banner-t"><b>Калькуляторы</b><span>Для окон и мебели</span></span>
+              <img class="crow-chev" src="img/catalog/chev.svg" alt="" width="20" height="20">
+            </button>
+            <ul class="crows" id="rootRows"></ul>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 5.2 Подкатегории (771:9615) -->
+    <!-- 5.1b Калькуляторы (875:10651) -->
+    <div class="pg" id="pg-calc" data-page="calc">
+      <div class="pg-scroll">
+        <header class="csub-head">
+          <button class="back" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
+          <h1 class="csub-title">Калькуляторы</h1>
+        </header>
+        <div class="ccalc">
+          <div class="chips bleed" role="tablist">
+            <button type="button" class="chip active">Новый расчет</button>
+            <button type="button" class="chip">Предыдущие расчеты</button>
+          </div>
+          <div class="ccalc-grid">
+            <button type="button" class="calc-card" data-todo><span>Оконные<br>створки</span><img class="ill-window" src="img/ic/calc-window.svg" alt=""></button>
+            <button type="button" class="calc-card" data-todo><span>Мебельные<br>ящики</span><img class="ill-drawer" src="img/ic/calc-drawer.svg" alt=""></button>
+            <button type="button" class="calc-card" data-todo><span>Мебельные фасады</span><img class="ill-facade" src="img/ic/calc-facade.svg" alt=""></button>
+            <button type="button" class="calc-card" data-todo>
+              <span>Лакокрасочные материалы</span>
+              <span class="ill-paint" aria-hidden="true">
+                <span class="ip-handle"><img src="img/catalog/paint-handle.svg" alt=""></span>
+                <span class="ip-body"><img src="img/catalog/paint-body.svg" alt=""></span>
+                <span class="ip-ears"><img src="img/catalog/paint-ears.svg" alt=""></span>
+                <span class="ip-rim"><img src="img/catalog/paint-rim.svg" alt=""></span>
+                <span class="ip-drip"><img src="img/catalog/paint-drip.svg" alt=""></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.2 Подкатегории · Фурнитура для окон (853:18657) -->
     <div class="pg" id="pg-sub" data-page="sub">
       <div class="pg-scroll">
         <header class="csub-head">
           <button class="back" data-back aria-label="Назад"><img src="img/catalog/back.svg" alt="" width="24" height="24"></button>
-          <h1 class="csub-title">Материалы для окон</h1>
+          <h1 class="csub-title">Фурнитура для окон</h1>
         </header>
         <ul class="crows" id="subRows"></ul>
       </div>
@@ -342,13 +353,7 @@
       </header>
     </div>
 
-    <nav class="tabbar ctabbar" id="ctabbar">
-      <button class="tab" data-tab="main" aria-label="Главная"><img src="img/ic/tab-home.svg" alt=""></button>
-      <button class="tab active" data-tab="catalog" aria-label="Каталог"><img src="img/ic/tab-catalog.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Калькуляторы"><img src="img/ic/tab-calc.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Кабинет"><img src="img/ic/tab-profile.svg" alt=""></button>
-      <button class="tab" data-todo aria-label="Корзина"><img src="img/ic/tab-cart.svg" alt=""><i class="badge" hidden></i></button>
-    </nav>
+    <nav class="tabbar ctabbar" id="ctabbar"></nav>
 
     <!-- 5.5 Шторка «Добавить в заявку» (771:9861) -->
     <div class="sheet-wrap" id="reqSheet" hidden>
@@ -373,11 +378,39 @@
     </div>
   </section>
 
+  <!-- 6. Заявки (772:10195) -->
+  <section class="screen" id="orders" aria-label="Заявки">
+    <div class="pg-scroll" id="orderList"></div>
+    <nav class="tabbar"></nav>
+    <div id="orderPages"></div>
+  </section>
+  <section class="screen" id="invoices" aria-label="Счета">
+    <div class="pg-scroll" id="invoiceList"></div>
+    <nav class="tabbar"></nav>
+  </section>
+  <div class="sheet-wrap" id="orderSheet" hidden>
+    <div class="sheet-dim" data-action="dismiss"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+      <span class="sheet-grab"></span>
+      <div class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Общая навигация (885:10587) -->
+  <template id="tabTemplate">
+    <button class="tab" data-tab="main" aria-label="Главная"><img src="img/orders/home.svg" alt=""></button>
+    <button class="tab" data-tab="catalog" aria-label="Каталог"><img src="img/orders/catalog.svg" alt=""></button>
+    <button class="tab" data-tab="orders" aria-label="Заявки"><img src="img/orders/orders.svg" alt=""></button>
+    <button class="tab" data-tab="invoices" aria-label="Счета"><img src="img/orders/invoices.svg" alt=""></button>
+    <button class="tab" data-todo aria-label="Кабинет"><img src="img/orders/profile.svg" alt=""></button>
+    <button class="tab" data-todo aria-label="Корзина"><img src="img/orders/cart.svg" alt=""><i class="badge" hidden></i></button>
+  </template>
+
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261214-2"></script>
-<script src="search.js?v=20261214-2"></script>
-<script src="catalog-data.js?v=20261214-2"></script>
-<script src="catalog.js?v=20261214-2"></script>
+<script src="app.js?v=20261214-3"></script>
+<script src="search.js?v=20261214-3"></script>
+<script src="catalog-data.js?v=20261214-3"></script>
+<script src="catalog.js?v=20261214-3"></script>
 </body>
 </html>
