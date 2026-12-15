@@ -136,19 +136,20 @@ p, h1, h2 { font-weight: inherit; }
   background: var(--surface); color: var(--ink);
 }
 .hero-gfx, .hero-bg { position: absolute; inset: 0; overflow: hidden; }
-.hero-gfx { background: var(--surface); transition: background-color var(--t-screen) var(--ease-out); }
+.hero-gfx { z-index: 0; /* свой слой: сетка поверх холста, но под текстом */ background: var(--surface); transition: background-color var(--t-screen) var(--ease-out); }
 .hero[data-variant="2"] .hero-gfx { background-color: var(--hero-teal); }
 .hero[data-variant="3"] .hero-gfx { background-color: var(--hero-dark); }
 .hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* сетка 40 px: в варианте 1 — 30 % белого и только сверху (в макете она под свечением),
+/* сетка 40 px (z-index: 1 — поверх холста шейдера): в варианте 1 — 30 % белого, к низу слабее (в макете она под свечением),
    в варианте 2 — 15 % белого поверх пятен */
 .hero-gfx::before, .hero-gfx::after {
-  content: ""; position: absolute; inset: 0; transition: opacity var(--t-screen) var(--ease-out);
+  content: ""; position: absolute; inset: 0; z-index: 1; transition: opacity var(--t-screen) var(--ease-out);
   background-size: 40px 40px; background-position: 20px 20px;
 }
 .hero-gfx::before {
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
-  -webkit-mask-image: linear-gradient(#000 30%, transparent 80%); mask-image: linear-gradient(#000 30%, transparent 80%);
+  /* в макете сетка видна по всей шапке, на свечении слабее (оно лежит поверх) */
+  -webkit-mask-image: linear-gradient(#000 40%, rgba(0, 0, 0, .35) 85%); mask-image: linear-gradient(#000 40%, rgba(0, 0, 0, .35) 85%);
 }
 .hero-gfx::after {
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .15) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .15) 1px, transparent 1px);
