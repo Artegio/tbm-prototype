@@ -41,7 +41,13 @@
 
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `
+// highp там, где есть: на iPhone mediump — 16-битные числа, координаты в сотни пикселей и время в них
+// теряют точность, а хеш зерна переполнялся — шейдер отдавал мусор, и был виден только CSS-фон
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec2 R; uniform float T, A, B, K;
 
 // мягкий эллипс: 1 внутри, плавно к 0 за краем
@@ -117,7 +123,10 @@ void main() {
   float H = 440. * R.y / R.x;              // высота шапки в пикселях макета
   vec2 p = vec2(uv.x * 440., uv.y * H);
   vec3 c = K > .999 ? pick(B, p, H, T) : mix(pick(A, p, H, T), pick(B, p, H, T), K);
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // против полос
+  // зерно против полос; аргументы маленькие, чтобы не переполнять и 16-битную точность
+  vec2 g = mod(gl_FragCoord.xy, 64.);
+  c += (fract(sin(dot(g, vec2(.129898, .78233))) * 437.585) - .5) / 255.;
+  c = clamp(c, 0., 1.);
   gl_FragColor = vec4(c, 1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -164,6 +173,24 @@ void main() {
 
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else addEventListener('resize', resize);
   resize();
+  // страховка: если холст на этом устройстве не рисует (пиксель чёрный или не прочитался), уходим на CSS-фон
+  const verify = () => {
+    if (!canvas.width || !canvas.height) return false;
+    draw();
+    const px = new Uint8Array(4);
+    gl.readPixels(canvas.width >> 1, canvas.height >> 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return gl.getError() === gl.NO_ERROR && px[0] + px[1] + px[2] > 30;
+  };
+  const fail = () => { cancelAnimationFrame(raf); raf = 0; kick = () => {}; hero.classList.add('no-gl'); };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(); });
+  let checked = false;
+  const check = () => {
+    if (checked || canvas.clientWidth < 2) return;
+    checked = true;
+    if (!verify()) { console.warn('hero shader: canvas check failed, CSS fallback'); fail(); }
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(check).observe(canvas);
+  check();
   setVariant(saved, false);
   new MutationObserver(kick).observe(device, { attributes: true, attributeFilter: ['data-screen'] });
   new MutationObserver(kick).observe(hero, { attributes: true, attributeFilter: ['class'] });

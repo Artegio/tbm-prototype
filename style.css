@@ -171,6 +171,7 @@ p, h1, h2 { font-weight: inherit; }
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
   background-size: 40px 40px; background-position: 20px 20px; }
 .hero.no-gl .hero-bg { display: block; }
+.hero.no-gl .hero-gl { display: none; }
 .hero[data-variant="2"] .hero-bg, .hero[data-variant="3"] .hero-bg { opacity: 0; }
 .blob { position: absolute; border-radius: 50%; will-change: transform; animation: var(--blob-a) var(--blob-t) ease-in-out infinite alternate; }
 /* главное свечение под полем поиска */
