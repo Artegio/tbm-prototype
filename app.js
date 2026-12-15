@@ -100,7 +100,7 @@
   }
 
   $('#appIcon').addEventListener('click', () => openApp(true));
-  addEventListener('popstate', () => { if (window.TBM && window.TBM.eatPop) return; if (device.dataset.screen === 'main') goHome(); });
+  addEventListener('popstate', () => { if (window.TBM?.eatPop || document.querySelector('#sash:not([hidden])')) return; if (device.dataset.screen === 'main') goHome(); });
 
   // ---------- main screen interactions ----------
   // iOS Safari включает :active (отклик на нажатие) только если на странице есть touchstart-обработчик

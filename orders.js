@@ -88,11 +88,15 @@
         id:o.id, title:name(o), subtitle:`В работе · ${positions(o.items.length)} · ${money(sum(o.items))}`
       }))];
   }
-  function addProduct(id, p, qty) {
+  function addProducts(id, items) {
     const o = id === 'new' ? create() : byId(id);
-    append(o,[p.photo ? {...p,qty} : handle(p,qty)]);
+    append(o, items);
     refresh();
     return {id:o.id, title:name(o)};
+  }
+
+  function addProduct(id, p, qty) {
+    return addProducts(id, [p.photo ? {...p,qty} : handle(p,qty)]);
   }
 
   // Список, быстрые фильтры и карточки на главной.
@@ -723,7 +727,7 @@
       firm:0,order:o.id,orderDate:o.created,lines:o.items
     }));
   }
-  T.orders={has:id=>!!byId(id),open,onTab,drafts,addProduct,purchaseHistory};
+  T.orders={has:id=>!!byId(id),open,onTab,drafts,addProduct,addProducts,purchaseHistory};
   refresh();
   document.addEventListener('DOMContentLoaded',refreshInvoiceList);
 })();

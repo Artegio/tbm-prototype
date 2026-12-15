@@ -1,0 +1,89 @@
+#sash {
+  position:absolute; inset:0; z-index:45; background:white;
+  font-size:16px; line-height:1.15; letter-spacing:-.32px;
+}
+#device:has(#sash:not([hidden])) .statusbar { color:var(--ink) !important }
+#sash button { letter-spacing:inherit }
+#sash header {
+  position:relative; margin-top:var(--top); height:56px;
+  display:flex; align-items:center; justify-content:center;
+}
+#sash .back { position:absolute; left:var(--pad); border-radius:12px }
+#sash .pg-scroll {
+  top:calc(var(--top) + 56px); padding:26px var(--pad) calc(128px + var(--sab));
+  scrollbar-width:none;
+}
+#sash footer {
+  position:absolute; bottom:0; left:0; right:0; background:white;
+  padding:8px var(--pad) max(24px,calc(var(--sab) + 8px)); display:flex; gap:8px;
+}
+#sash .btn-main { border-radius:8px }
+#sash footer:has(:nth-child(2)) { padding-right:19px; padding-bottom:max(40px,var(--sab)) }
+#sash footer button+button { background:var(--beige); width:86% }
+#sash button:disabled { opacity:.5 }
+.sc-crumbs,.sc-tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:24px }
+.sc-crumbs button { background:var(--surface); border-radius:8px; padding:7px 8px; font-size:13px }
+#sash h1 { margin-bottom:24px }
+.sc-options button,.sc-group,.sc-row,.sash-price,.sc-card small,.sc-variant h2 {
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.sc-options button { border-top:1px solid var(--line); min-height:48px; padding:0 4px }
+.sc-options [aria-pressed=true],.sc-options .chosen { color:var(--teal) }
+.sc-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px }
+.sc-grid button {
+  position:relative; background:var(--surface); border-radius:16px; min-height:157px;
+  display:flex; flex-direction:column; align-items:center; gap:16px; padding:16px 6px;
+  text-align:center; line-height:1;
+}
+.sc-grid button span { max-width:142px }
+.sc-grid [aria-pressed=true] { background:var(--teal-soft); box-shadow:inset 0 0 0 1.5px var(--teal) }
+.sc-grid img:last-child { position:absolute; left:10px; top:10px }
+.sc-box,.sc-preview { background:var(--surface); border-radius:16px; padding:0 16px }
+.sc-preview { display:grid; place-items:center; height:286px; margin-bottom:8px }
+.sc-variant h2 { margin:24px 0 12px; font-size:16px; font-weight:700 }
+.sc-row { min-height:54px; padding:8px 0 }
+.sc-row+.sc-row { border-top:1px solid var(--line) }
+.sc-row>span:last-child { display:flex; align-items:center; text-align:right; color:var(--ink-2); gap:5px }
+button.sc-row>span:last-child { color:var(--teal); max-width:50% }
+label.sc-row { min-height:72px }
+#sash small { display:block; font-size:12px; color:var(--ink-2); margin-top:6px }
+.sc-row input { width:68px; background:none; color:var(--teal); text-align:right; font:inherit; border:0; appearance:textfield }
+.sc-row input::-webkit-inner-spin-button { appearance:none }
+.sc-row input:invalid { color:var(--danger) }
+.sc-count { display:flex; align-items:center; margin-right:-6px }
+.sc-count button,.sc-card button { padding:6px }
+.sc-count span { color:var(--teal); min-width:16px; text-align:center }
+.sc-add { background:var(--surface); color:var(--teal); display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; border-radius:8px; margin-top:20px }
+#sash .sheet-dim { background:#0009 }
+#sash .sheet-body { padding-top:36px; touch-action:pan-y; overflow:auto }
+#sash .sheet-body::before { content:''; position:absolute; top:12px; left:calc(50% - 20px); background:var(--line); width:40px; height:4px; border-radius:4px }
+#sash .sheet-body button { min-height:51px; padding:0 }
+#sash h1:not(.h1) { font-size:24px; font-weight:700; letter-spacing:-.48px; line-height:1.1; margin-top:4px }
+#sash h1 img { float:right; margin:2px 0 0 16px }
+.sc-products { margin:0 calc(8px - var(--pad)) 16px }
+.sc-card { display:grid; grid-template-columns:72px 1fr; gap:16px; border-radius:24px; background:var(--surface); padding:16px 20px 8px 16px; margin-bottom:8px }
+.sc-card>div:first-child>img { width:72px; height:72px; object-fit:contain; background:white; border:1px solid var(--line); border-radius:8px }
+.sc-card>div:first-child button { display:block; margin:2px auto 0 }
+#sash .sc-card small { display:flex; flex-wrap:wrap; margin:9px 0 0; padding-bottom:10px; border-bottom:1px dashed #d3dada }
+.sash-price { margin-top:2px }
+.sc-group { min-height:56px; border-top:1px solid var(--line); padding:0 16px }
+.sc-group-items { padding:4px 0 16px }
+@media(max-width:390px) {
+  #sash { --pad:16px }
+  #sash footer button+button { width:62% }
+  #sash .chip { font-size:14px; padding:14px 12px }
+  .sc-card { gap:10px; padding-right:12px }
+  .sc-box { padding:0 12px }
+}
+#device:has(#sash:not([hidden])) { overflow:clip }
+#sash h1 img { transform:scaleX(-1) }
+#sash .pg-scroll { scroll-padding-bottom:110px }
+#sash header { font-size:16px }
+#sash .sc-crumbs button { letter-spacing:0 }
+#sash[data-step="1"] footer,
+#sash:has(.sc-grid) footer { padding-bottom:max(40px,var(--sab)) }
+#sash [aria-pressed=true].bump { animation:nudge var(--t-slow) var(--ease) }
+#sash .sc-grid button:active, #sash .sc-options button:active { background:var(--teal-light) }
+#sash .pg-scroll { animation:sashEnter var(--t-base) var(--ease) }
+@media (prefers-reduced-motion: reduce) { #sash .pg-scroll { animation:none } }
+@keyframes sashEnter { from { opacity:0; transform:translateY(6px) } }
