@@ -121,22 +121,43 @@ p, h1, h2 { font-weight: inherit; }
 .t16 { font-size: 16px; line-height: 1; letter-spacing: -.32px; }
 .h1 { font-size: 28px; line-height: 1; letter-spacing: -.84px; font-weight: 800; }
 
-/* hero (918:13046): светлый фон, сетка 40 px и «меш-градиент» из цветных пятен, которые медленно плавают.
-   Пятна — radial-gradient без filter: blur, анимируем только transform (дёшево для GPU).
-   Бесконечная анимация — исключение по просьбе дизайнера; ставится на паузу, когда hero не виден. */
+/* hero: два варианта шапки, переключаются тапом по иконке сообщений (hero.js).
+   1 — 918:13046: светлый фон, бирюзовое свечение снизу по центру; 2 — 918:13286: бирюзовый фон, светлые пятна.
+   Фон обоих — один WebGL-шейдер меш-градиента (hero.js): все пятна в одном «текучем» поле и перетекают друг
+   в друга; при смене варианта палитра и формы плавно переходят одна в другую.
+   Бесконечная анимация — исключение по просьбе дизайнера; кадры идут, только когда hero виден. */
 .hero {
   /* закреплён: лист с заявками при прокрутке наезжает на него шторкой */
   position: sticky; top: 0; z-index: 0; overflow: hidden;
   background: var(--surface); color: var(--ink);
 }
-.hero-bg, .hero-v2 { position: absolute; inset: 0; overflow: hidden; transition: opacity var(--t-screen) var(--ease-out); }
-.hero-bg {
-  background-color: var(--surface);
-  background-image:
-    linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
+.hero-gfx, .hero-bg { position: absolute; inset: 0; overflow: hidden; }
+.hero-gfx { background: var(--surface); transition: background-color var(--t-screen) var(--ease-out); }
+.hero[data-variant="2"] .hero-gfx { background-color: var(--hero-teal); }
+.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* сетка 40 px: в варианте 1 — 30 % белого и только сверху (в макете она под свечением),
+   в варианте 2 — 15 % белого поверх пятен */
+.hero-gfx::before, .hero-gfx::after {
+  content: ""; position: absolute; inset: 0; transition: opacity var(--t-screen) var(--ease-out);
   background-size: 40px 40px; background-position: 20px 20px;
 }
+.hero-gfx::before {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 80%); mask-image: linear-gradient(#000 30%, transparent 80%);
+}
+.hero-gfx::after {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .15) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .15) 1px, transparent 1px);
+  opacity: 0;
+}
+.hero[data-variant="2"] .hero-gfx::before { opacity: 0; }
+.hero[data-variant="2"] .hero-gfx::after { opacity: 1; }
+
+/* запасной фон варианта 1 без WebGL: CSS-пятна (hero.js ставит .no-gl) */
+.hero-bg { display: none; transition: opacity var(--t-screen) var(--ease-out); background-color: var(--surface);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: 20px 20px; }
+.hero.no-gl .hero-bg { display: block; }
+.hero[data-variant="2"] .hero-bg { opacity: 0; }
 .blob { position: absolute; border-radius: 50%; will-change: transform; animation: var(--blob-a) var(--blob-t) ease-in-out infinite alternate; }
 /* главное свечение под полем поиска */
 .b1 { --blob-a: blob1; --blob-t: 15s; left: calc(50% - 300px); bottom: -330px; width: 600px; height: 600px;
@@ -182,18 +203,6 @@ p, h1, h2 { font-weight: inherit; }
 }
 .hero.still .blob, #device:not([data-screen="main"]) .blob, .hero[data-variant="2"] .blob { animation-play-state: paused; }
 
-/* вариант 2: шейдер под сеткой (сетка здесь поверх пятен и вдвое бледнее — 15 % белого) */
-.hero-v2 { opacity: 0; background: var(--hero-teal); }
-.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero-v2::after {
-  content: ""; position: absolute; inset: 0;
-  background-image:
-    linear-gradient(90deg, rgba(255, 255, 255, .15) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, .15) 1px, transparent 1px);
-  background-size: 40px 40px; background-position: 20px 20px;
-}
-.hero[data-variant="2"] .hero-v2 { opacity: 1; }
-.hero[data-variant="2"] .hero-bg { opacity: 0; }
 
 /* содержимое hero уходит под шторку: чуть уменьшается и гаснет, --p (0…1) ставит app.js по прокрутке */
 /* высота hero — по содержимому (на 440 px = top + 335, как в макете); на узких экранах заголовок может

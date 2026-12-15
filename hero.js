@@ -1,98 +1,144 @@
-/* Шапка главной, вариант 2 (Figma 918:13286): меш-градиент на WebGL-шейдере.
-   Несколько цветных «точек» плавают по кривым Лиссажу, цвет в пикселе — их смесь с гауссовыми весами,
-   поверх лёгкое искажение координат, отсюда переливание. Рисуем в пониженном разрешении (градиент мягкий),
-   кадры идут только когда виден вариант 2, открыта главная и hero не закрыт шторкой.
-   Переключение вариантов — тап по иконке сообщений; выбор помнится в localStorage. */
+/* Шапка главной: два варианта, фон обоих — WebGL-шейдер меш-градиента.
+   Вариант 1 (Figma 918:13046): светлый фон, бирюзовое свечение снизу по центру.
+   Вариант 2 (Figma 918:13286): бирюзовый фон, светлые пятна слева и справа.
+   Все пятна сидят в одном «текучем» поле координат (flow): поле медленно закручивается, и пятна вместе
+   тянутся, сливаются и меняют форму — поэтому это выглядит как единый меш-градиент, а не набор кругов.
+   Координаты — в пикселях макета (ширина 440), свечение варианта 1 привязано к низу шапки.
+   Переключение — тап по иконке сообщений: палитра и формы перетекают за 700 мс; выбор помнится в localStorage.
+   Рисуем в половинном разрешении (градиент мягкий), кадры — только когда hero виден на главной. */
 (() => {
   const hero = document.getElementById('hero'), canvas = document.getElementById('heroGl');
   const device = document.getElementById('device');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const KEY = 'tbm.heroVariant';
+  const KEY = 'tbm.heroVariant', MORPH = 700;
 
-  // ---------- переключение ----------
-  const setVariant = v => {
+  let V = 0, from = 0, to = 0, morphStart = 0;   // 0 — вариант 1, 1 — вариант 2
+  const setVariant = (v, animate) => {
     hero.dataset.variant = v;
-    try { localStorage.setItem(KEY, v); } catch (e) {}
+    to = v === '2' ? 1 : 0;
+    if (!animate || reduce) { V = from = to; morphStart = 0; } else { from = V; morphStart = performance.now(); }
     kick();
   };
-  try { const v = localStorage.getItem(KEY); if (v === '1' || v === '2') hero.dataset.variant = v; } catch (e) {}
-  document.getElementById('heroSwitch').addEventListener('click', () => setVariant(hero.dataset.variant === '2' ? '1' : '2'));
+  let saved = '1';
+  try { const v = localStorage.getItem(KEY); if (v === '1' || v === '2') saved = v; } catch (e) {}
+  document.getElementById('heroSwitch').addEventListener('click', () => {
+    const v = hero.dataset.variant === '2' ? '1' : '2';
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    setVariant(v, true);
+  });
 
-  // ---------- шейдер ----------
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'low-power' });
-  if (!gl) return; // без WebGL остаётся ровный бирюзовый фон с сеткой
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  let kick = () => {};
+  if (!gl) { hero.classList.add('no-gl'); setVariant(saved, false); return; }
 
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `
 precision mediump float;
-uniform vec2 R; uniform float T;
-// палитра варианта 2 (по макету): фон #9CE0E8, светлая аква #BCF5F7, почти белый #E4FCFD, глубже #7ED4DF
-const vec3 BASE = vec3(.612,.878,.910);
-const vec3 AQUA = vec3(.737,.961,.969);
-const vec3 MILK = vec3(.894,.988,.992);
-const vec3 DEEP = vec3(.494,.831,.875);
-const vec3 TEAL = vec3(.0,.659,.741);
-float w(vec2 p, vec2 c, float s){ vec2 d = p - c; return exp(-dot(d,d) / (s*s)); }
-void main(){
-  vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;          // 0..1, сверху вниз
-  float k = R.x / R.y; vec2 p = vec2(uv.x * k, uv.y);
-  float t = T;
-  // мягкое «жидкое» искажение — даёт переливание вместо простых кругов
-  p += .045 * vec2(sin(p.y * 4.1 + t * .63) + sin(p.x * 2.3 - t * .41),
-                   cos(p.x * 3.7 - t * .52) + cos(p.y * 2.9 + t * .37));
-  // точки: позиции у макета (светлые пятна слева и справа, глубже по центру) + медленный дрейф
-  vec2 c1 = vec2((.12 + .10 * sin(t * .21)) * k, .52 + .12 * cos(t * .17));
-  vec2 c2 = vec2((.78 + .09 * cos(t * .19 + 1.)) * k, .58 + .10 * sin(t * .23));
-  vec2 c3 = vec2((.46 + .14 * sin(t * .15 + 2.)) * k, .40 + .14 * sin(t * .19 + .5));
-  vec2 c4 = vec2((.30 + .22 * cos(t * .13 + 3.)) * k, .78 + .10 * cos(t * .21 + 1.));
-  vec2 c5 = vec2((.62 + .20 * sin(t * .11 + 4.)) * k, .20 + .10 * cos(t * .16 + 2.));
-  vec2 c6 = vec2((.95 + .08 * sin(t * .17 + 5.)) * k, .95 + .08 * cos(t * .14));
-  float w0 = .55;
-  float w1 = w(p, c1, .34), w2 = w(p, c2, .26), w3 = w(p, c3, .26), w4 = w(p, c4, .22), w5 = w(p, c5, .20), w6 = w(p, c6, .28);
-  vec3 col = BASE * w0 + AQUA * w1 * 1.6 + AQUA * w2 * 1.4 + DEEP * w3 * 1.1 + MILK * w4 * .9 + MILK * w5 * .7 + mix(DEEP, TEAL, .25) * w6 * .8;
-  col /= w0 + w1 * 1.6 + w2 * 1.4 + w3 * 1.1 + w4 * .9 + w5 * .7 + w6 * .8;
-  // лёгкое зерно против полос на плавных переходах
-  col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
-  gl_FragColor = vec4(col, 1.);
+uniform vec2 R; uniform float T, V;
+
+// мягкий эллипс: 1 внутри, плавно к 0 за краем
+float el(vec2 p, vec2 c, vec2 r, float soft) {
+  float d = length((p - c) / r);
+  return 1. - smoothstep(1. - soft, 1. + soft * .5, d);
+}
+// общее «текучее» поле: два уровня синусоидальных искажений, второй зависит от первого (domain warp)
+vec2 flow(vec2 p, float t) {
+  vec2 q = vec2(sin(p.y * .012 + t * .40) + sin(p.x * .009 - t * .31 + 1.7),
+                cos(p.x * .011 - t * .35) + cos(p.y * .008 + t * .27 + .6));
+  vec2 r = vec2(sin((p.y + q.y * 40.) * .017 - t * .45 + 2.1),
+                cos((p.x + q.x * 40.) * .015 + t * .39));
+  return p + q * 26. + r * 14.;
+}
+
+// вариант 1: #F2F3F3, свечение #6CE4F3, светлое ядро #B9F8FF, глубина бирюзой бренда #00A8BD
+vec3 v1(vec2 p, float H, float t) {
+  const vec3 SURF = vec3(.949, .953, .953), CYAN = vec3(.424, .894, .953);
+  const vec3 AQUA = vec3(.725, .973, 1.), TEAL = vec3(0., .659, .741);
+  float e = H - 24.;                       // верхний край листа
+  vec2 q = flow(p, t);
+  vec3 c = SURF;
+  c = mix(c, mix(SURF, CYAN, .55), el(q, vec2(220. + 30. * sin(t * .23), e + 70.), vec2(360., 290.), .65));
+  c = mix(c, CYAN, .95 * el(q, vec2(220. + 40. * sin(t * .19 + 1.), e + 90. + 20. * cos(t * .21)),
+                             vec2(230. + 20. * sin(t * .3), 200.), .6));
+  c = mix(c, mix(CYAN, TEAL, .3), .75 * el(q, vec2(390. + 40. * sin(t * .17 + 2.), e + 10. + 30. * cos(t * .2)), vec2(150., 130.), .7));
+  c = mix(c, AQUA, .9 * el(q, vec2(190. + 70. * sin(t * .26 + 3.), e + 40. + 25. * sin(t * .22)), vec2(130., 120.), .7));
+  c = mix(c, AQUA, .7 * el(q, vec2(30. + 50. * cos(t * .2 + 4.), e + 20.), vec2(160., 120.), .7));
+  return c;
+}
+
+// вариант 2: фон #9CE0E8, пятна #C2FBFD (эллипсы 918:13315 и 918:13316), блик #DAFDFE, глубина #87D4DE
+vec3 v2(vec2 p, float H, float t) {
+  const vec3 BASE = vec3(.612, .878, .910), LIGHT = vec3(.761, .984, .992);
+  const vec3 MILK = vec3(.855, .992, .996), DEEP = vec3(.529, .831, .871);
+  vec2 q = flow(p, t);
+  vec3 c = BASE;
+  c = mix(c, DEEP, .45 * el(q, vec2(240. + 50. * sin(t * .18), 150. + 40. * cos(t * .15)), vec2(130., 110.), .8));
+  c = mix(c, LIGHT, el(q, vec2(55. + 30. * sin(t * .21), 365. + 30. * cos(t * .17)),
+                        vec2(182., 281.) * (1. + .06 * sin(t * .27)), .35));
+  c = mix(c, LIGHT, el(q, vec2(333. + 25. * cos(t * .19 + 1.), 276. + 25. * sin(t * .23)),
+                        vec2(137., 155.) * (1. + .08 * sin(t * .3 + 1.)), .35));
+  c = mix(c, LIGHT, .85 * el(q, vec2(200. + 120. * sin(t * .13 + 2.), 330. + 60. * cos(t * .16)), vec2(90., 80.), .5));
+  c = mix(c, MILK, .55 * el(q, vec2(80. + 40. * sin(t * .2), 190. + 40. * cos(t * .24)), vec2(80., 60.), .8));
+  return c;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
+  float H = 440. * R.y / R.x;              // высота шапки в пикселях макета
+  vec2 p = vec2(uv.x * 440., uv.y * H);
+  vec3 c;
+  if (V < .001) c = v1(p, H, T);
+  else if (V > .999) c = v2(p, H, T);
+  else c = mix(v1(p, H, T), v2(p, H, T), V);
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // против полос
+  gl_FragColor = vec4(c, 1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('hero shader', gl.getProgramInfoLog(prog)); return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.warn('hero shader', gl.getProgramInfoLog(prog));
+    hero.classList.add('no-gl'); setVariant(saved, false); return;
+  }
   gl.useProgram(prog);
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aLoc = gl.getAttribLocation(prog, 'a');
   gl.enableVertexAttribArray(aLoc);
   gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
-  const uR = gl.getUniformLocation(prog, 'R'), uT = gl.getUniformLocation(prog, 'T');
+  const uR = gl.getUniformLocation(prog, 'R'), uT = gl.getUniformLocation(prog, 'T'), uV = gl.getUniformLocation(prog, 'V');
 
-  const SCALE = .5; // доля от CSS-пикселей
+  const SCALE = .5;
+  let t = 6, last = 0, raf = 0;   // старт не с нуля: в t=0 все синусы в фазе и картинка «плоская»
+  const draw = () => { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uV, V); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const resize = () => {
     const w = Math.max(1, Math.round(canvas.clientWidth * SCALE)), h = Math.max(1, Math.round(canvas.clientHeight * SCALE));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); draw(); }
   };
-  let t = 0, last = 0, raf = 0;
-  const draw = () => { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  const live = () => hero.dataset.variant === '2' && device.dataset.screen === 'main' && !hero.classList.contains('still') && !document.hidden;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const live = () => device.dataset.screen === 'main' && !hero.classList.contains('still') && !document.hidden;
   const frame = now => {
     raf = 0;
-    if (!live()) { last = 0; return; }
-    if (last) t += Math.min(.1, (now - last) / 1000);
+    let morphing = false;
+    if (morphStart) {
+      const k = Math.min(1, (now - morphStart) / MORPH);
+      V = from + (to - from) * ease(k);
+      morphing = k < 1; if (!morphing) morphStart = 0;
+    }
+    if (!live() && !morphing) { last = 0; draw(); return; }
+    if (last && !reduce) t += Math.min(.1, (now - last) / 1000);
     last = now;
     draw();
-    if (!reduce) raf = requestAnimationFrame(frame);
+    if (!reduce || morphing) raf = requestAnimationFrame(frame);
   };
-  function kick() { if (gl && !raf) raf = requestAnimationFrame(frame); }
+  kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else addEventListener('resize', resize);
   resize();
-  // перезапуск кадров, когда условия снова выполнены: возврат на главную, выезд из-под шторки, видимость вкладки
+  setVariant(saved, false);
   new MutationObserver(kick).observe(device, { attributes: true, attributeFilter: ['data-screen'] });
   new MutationObserver(kick).observe(hero, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', kick);
-  kick();
 })();
