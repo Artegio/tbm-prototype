@@ -15,10 +15,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261215-5">
-<link rel="stylesheet" href="orders.css?v=20261215-5">
-<link rel="stylesheet" href="invoices.css?v=20261215-5">
-<link rel="stylesheet" href="goods.css?v=20261215-5">
+<link rel="stylesheet" href="style.css?v=20261215-6">
+<link rel="stylesheet" href="orders.css?v=20261215-6">
+<link rel="stylesheet" href="invoices.css?v=20261215-6">
+<link rel="stylesheet" href="goods.css?v=20261215-6">
 </head>
 <body>
 <div id="device">
@@ -51,7 +51,7 @@
 
       <!-- hero: поиск на анимированном фоне (Figma 918:13046) -->
       <header class="hero" id="hero" data-variant="1">
-        <!-- фон: меш-градиент на WebGL-шейдере (hero.js), варианты 1 (918:13046) и 2 (918:13286) — тап по иконке сообщений -->
+        <!-- фон: меш-градиент на WebGL-шейдере (hero.js), варианты 1 (918:13046), 2 (918:13286), 3 (918:14365) — по кругу тапом по иконке сообщений -->
         <div class="hero-gfx" aria-hidden="true"><canvas class="hero-gl" id="heroGl"></canvas></div>
         <!-- запасной фон без WebGL -->
         <div class="hero-bg" aria-hidden="true">
@@ -61,10 +61,10 @@
         <div class="hero-fg" id="heroFg">
         <div class="hero-top">
           <button class="firm" data-todo>
-            <span class="firm-name">ИП Прохоров А. В. <img src="img/ic/chev-down.svg" alt="" width="10" height="6"></span>
+            <span class="firm-name">ИП Прохоров А. В. <span class="hic"><img src="img/ic/chev-down.svg" alt="" width="10" height="6"><img class="on-dark" src="img/ic/chev-down-white.svg" alt="" width="10" height="6"></span></span>
             <span class="firm-city">г. Санкт-Петербург</span>
           </button>
-          <button class="icon-btn" id="heroSwitch" aria-label="Уведомления (в прототипе — смена варианта шапки)"><img src="img/ic/bell-dark.svg" alt="" width="24" height="24"></button>
+          <button class="icon-btn" id="heroSwitch" aria-label="Уведомления (в прототипе — смена варианта шапки)"><span class="hic"><img src="img/ic/bell-dark.svg" alt="" width="24" height="24"><img class="on-dark" src="img/ic/bell.svg" alt="" width="24" height="24"></span></button>
         </div>
         <div class="hero-bottom">
           <h1 class="hero-title">Товары, заявки и счета всегда под рукой</h1>
@@ -438,13 +438,13 @@
 
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261215-5"></script>
-<script src="search.js?v=20261215-5"></script>
-<script src="catalog-data.js?v=20261215-5"></script>
-<script src="catalog.js?v=20261215-5"></script>
-<script src="orders.js?v=20261215-5"></script>
-<script src="invoices.js?v=20261215-5"></script>
-<script src="goods.js?v=20261215-5"></script>
-<script src="hero.js?v=20261215-5"></script>
+<script src="app.js?v=20261215-6"></script>
+<script src="search.js?v=20261215-6"></script>
+<script src="catalog-data.js?v=20261215-6"></script>
+<script src="catalog.js?v=20261215-6"></script>
+<script src="orders.js?v=20261215-6"></script>
+<script src="invoices.js?v=20261215-6"></script>
+<script src="goods.js?v=20261215-6"></script>
+<script src="hero.js?v=20261215-6"></script>
 </body>
 </html>

@@ -1,10 +1,12 @@
-/* Шапка главной: два варианта, фон обоих — WebGL-шейдер меш-градиента.
+/* Шапка главной: три варианта, фон всех — один WebGL-шейдер меш-градиента.
    Вариант 1 (Figma 918:13046): светлый фон, бирюзовое свечение снизу по центру.
    Вариант 2 (Figma 918:13286): бирюзовый фон, светлые пятна слева и справа.
+   Вариант 3 (Figma 918:14365): тёмный фон, два бирюзовых свечения, текст белый.
    Все пятна сидят в одном «текучем» поле координат (flow): поле медленно закручивается, и пятна вместе
    тянутся, сливаются и меняют форму — поэтому это выглядит как единый меш-градиент, а не набор кругов.
    Координаты — в пикселях макета (ширина 440), свечение варианта 1 привязано к низу шапки.
-   Переключение — тап по иконке сообщений: палитра и формы перетекают за 700 мс; выбор помнится в localStorage.
+   Переключение — тап по иконке сообщений, по кругу 1 → 2 → 3: палитра и формы перетекают за 700 мс;
+   выбор помнится в localStorage.
    Рисуем в половинном разрешении (градиент мягкий), кадры — только когда hero виден на главной. */
 (() => {
   const hero = document.getElementById('hero'), canvas = document.getElementById('heroGl');
@@ -12,17 +14,23 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const KEY = 'tbm.heroVariant', MORPH = 700;
 
-  let V = 0, from = 0, to = 0, morphStart = 0;   // 0 — вариант 1, 1 — вариант 2
+  // A → B: из какого варианта в какой перетекаем, K — доля перехода (0…1); номера вариантов 0, 1, 2
+  let A = 0, B = 0, K = 1, morphStart = 0;
   const setVariant = (v, animate) => {
     hero.dataset.variant = v;
-    to = v === '2' ? 1 : 0;
-    if (!animate || reduce) { V = from = to; morphStart = 0; } else { from = V; morphStart = performance.now(); }
+    device.classList.toggle('hero-dark', v === '3');
+    const n = +v - 1;
+    if (!animate || reduce) { A = B = n; K = 1; morphStart = 0; }
+    else {
+      // если переход ещё идёт, начинаем новый от варианта, который сейчас ближе на экране
+      A = K < .5 ? A : B; B = n; K = 0; morphStart = performance.now();
+    }
     kick();
   };
   let saved = '1';
-  try { const v = localStorage.getItem(KEY); if (v === '1' || v === '2') saved = v; } catch (e) {}
+  try { const v = localStorage.getItem(KEY); if (v === '1' || v === '2' || v === '3') saved = v; } catch (e) {}
   document.getElementById('heroSwitch').addEventListener('click', () => {
-    const v = hero.dataset.variant === '2' ? '1' : '2';
+    const v = String(hero.dataset.variant % 3 + 1);
     try { localStorage.setItem(KEY, v); } catch (e) {}
     setVariant(v, true);
   });
@@ -34,7 +42,7 @@
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `
 precision mediump float;
-uniform vec2 R; uniform float T, V;
+uniform vec2 R; uniform float T, A, B, K;
 
 // мягкий эллипс: 1 внутри, плавно к 0 за краем
 float el(vec2 p, vec2 c, vec2 r, float soft) {
@@ -82,14 +90,33 @@ vec3 v2(vec2 p, float H, float t) {
   return c;
 }
 
+// вариант 3: фон #182323, общий тон #1F5961, свечения #2899AA (в макете plus-lighter), блик #3DB3C3
+vec3 v3(vec2 p, float H, float t) {
+  const vec3 DARK = vec3(.094, .137, .137), MID = vec3(.122, .349, .380);
+  const vec3 GLOW = vec3(.157, .600, .667), HI = vec3(.239, .702, .765);
+  vec2 q = flow(p, t);
+  vec3 c = DARK;
+  c = mix(c, MID, .9 * el(q, vec2(220. + 40. * sin(t * .15), 220. + 30. * cos(t * .13)), vec2(420., 330.), .7));
+  c = mix(c, GLOW, .95 * el(q, vec2(55. + 35. * sin(t * .21), 311. + 35. * cos(t * .17)),
+                             vec2(182., 290.) * (1. + .07 * sin(t * .27)), .75));
+  c = mix(c, GLOW * .92, .85 * el(q, vec2(285. + 35. * cos(t * .19 + 1.), 220. + 30. * sin(t * .23)),
+                                  vec2(184., 160.) * (1. + .08 * sin(t * .3 + 1.)), .8));
+  c = mix(c, HI, .45 * el(q, vec2(180. + 120. * sin(t * .13 + 2.), 170. + 70. * cos(t * .16)), vec2(90., 80.), .7));
+  c = mix(c, DARK, .45 * el(q, vec2(410. + 40. * sin(t * .18 + 3.), 40. + 30. * cos(t * .2)), vec2(150., 110.), .8));
+  return c;
+}
+
+vec3 pick(float i, vec2 p, float H, float t) {
+  if (i < .5) return v1(p, H, t);
+  if (i < 1.5) return v2(p, H, t);
+  return v3(p, H, t);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   float H = 440. * R.y / R.x;              // высота шапки в пикселях макета
   vec2 p = vec2(uv.x * 440., uv.y * H);
-  vec3 c;
-  if (V < .001) c = v1(p, H, T);
-  else if (V > .999) c = v2(p, H, T);
-  else c = mix(v1(p, H, T), v2(p, H, T), V);
+  vec3 c = K > .999 ? pick(B, p, H, T) : mix(pick(A, p, H, T), pick(B, p, H, T), K);
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // против полос
   gl_FragColor = vec4(c, 1.);
 }`;
@@ -108,11 +135,11 @@ void main() {
   const aLoc = gl.getAttribLocation(prog, 'a');
   gl.enableVertexAttribArray(aLoc);
   gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
-  const uR = gl.getUniformLocation(prog, 'R'), uT = gl.getUniformLocation(prog, 'T'), uV = gl.getUniformLocation(prog, 'V');
+  const U = n => gl.getUniformLocation(prog, n), uR = U('R'), uT = U('T'), uA = U('A'), uB = U('B'), uK = U('K');
 
   const SCALE = .5;
   let t = 6, last = 0, raf = 0;   // старт не с нуля: в t=0 все синусы в фазе и картинка «плоская»
-  const draw = () => { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uV, V); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const draw = () => { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uA, A); gl.uniform1f(uB, B); gl.uniform1f(uK, K); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const resize = () => {
     const w = Math.max(1, Math.round(canvas.clientWidth * SCALE)), h = Math.max(1, Math.round(canvas.clientHeight * SCALE));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); draw(); }
@@ -124,7 +151,7 @@ void main() {
     let morphing = false;
     if (morphStart) {
       const k = Math.min(1, (now - morphStart) / MORPH);
-      V = from + (to - from) * ease(k);
+      K = ease(k);
       morphing = k < 1; if (!morphing) morphStart = 0;
     }
     if (!live() && !morphing) { last = 0; draw(); return; }

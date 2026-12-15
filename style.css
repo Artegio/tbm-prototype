@@ -25,7 +25,8 @@
   --teal-dark: #008AA1;
   --teal-light: #D9F2F5;
   --teal-soft: #E8F7F9;
-  --hero-teal: #9CE0E8; /* фон шапки главной, вариант 2 (918:13286) */ /* фон баннера калькуляторов (891:19953) */
+  --hero-teal: #9CE0E8; /* фон шапки главной, вариант 2 (918:13286) */
+  --hero-dark: #182323; /* фон шапки главной, вариант 3 (918:14365) */ /* фон баннера калькуляторов (891:19953) */
   --orange: #FC541E;
   --beige: #C0B490;
   --beige-light: #D6CAA4; /* фон шапки категории (771:9715) */
@@ -92,6 +93,9 @@ p, h1, h2 { font-weight: inherit; }
 .sb-island { position: absolute; left: 50%; top: 13.5px; width: 121px; height: 35px; margin-left: -60.5px; border-radius: 18px; background: var(--ink); }
 .sb-icons { position: absolute; right: 34px; top: 25px; }
 #device[data-screen="home"] .statusbar { color: var(--ink); }
+/* рамка на десктопе: над тёмной шапкой (вариант 3) статус-бар белый, пока лист не подъехал под него */
+.statusbar { transition: color var(--t-base) var(--ease-out); }
+#device.hero-dark[data-screen="main"]:not(.sheet-up) .statusbar { color: var(--white); }
 
 /* ---------- 1. Home screen mock ---------- */
 #home { background: #2a2420; }
@@ -134,6 +138,7 @@ p, h1, h2 { font-weight: inherit; }
 .hero-gfx, .hero-bg { position: absolute; inset: 0; overflow: hidden; }
 .hero-gfx { background: var(--surface); transition: background-color var(--t-screen) var(--ease-out); }
 .hero[data-variant="2"] .hero-gfx { background-color: var(--hero-teal); }
+.hero[data-variant="3"] .hero-gfx { background-color: var(--hero-dark); }
 .hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* сетка 40 px: в варианте 1 — 30 % белого и только сверху (в макете она под свечением),
    в варианте 2 — 15 % белого поверх пятен */
@@ -149,15 +154,24 @@ p, h1, h2 { font-weight: inherit; }
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .15) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .15) 1px, transparent 1px);
   opacity: 0;
 }
-.hero[data-variant="2"] .hero-gfx::before { opacity: 0; }
+.hero[data-variant="2"] .hero-gfx::before, .hero[data-variant="3"] .hero-gfx::before { opacity: 0; }
 .hero[data-variant="2"] .hero-gfx::after { opacity: 1; }
+.hero[data-variant="3"] .hero-gfx::after { opacity: .3; } /* в макете сетка 15 % от 30 % белого */
+
+/* вариант 3 тёмный: текст и иконки белые, иконки сменяются наплывом */
+.hero-top, .hero-title { transition: color var(--t-screen) var(--ease-out); }
+.hero[data-variant="3"] .firm, .hero[data-variant="3"] .hero-title { color: var(--white); }
+.hic { position: relative; display: inline-grid; flex: none; }
+.hic > img { grid-area: 1 / 1; transition: opacity var(--t-screen) var(--ease-out); }
+.hic > .on-dark, .hero[data-variant="3"] .hic > img:not(.on-dark) { opacity: 0; }
+.hero[data-variant="3"] .hic > .on-dark { opacity: 1; }
 
 /* запасной фон варианта 1 без WebGL: CSS-пятна (hero.js ставит .no-gl) */
 .hero-bg { display: none; transition: opacity var(--t-screen) var(--ease-out); background-color: var(--surface);
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
   background-size: 40px 40px; background-position: 20px 20px; }
 .hero.no-gl .hero-bg { display: block; }
-.hero[data-variant="2"] .hero-bg { opacity: 0; }
+.hero[data-variant="2"] .hero-bg, .hero[data-variant="3"] .hero-bg { opacity: 0; }
 .blob { position: absolute; border-radius: 50%; will-change: transform; animation: var(--blob-a) var(--blob-t) ease-in-out infinite alternate; }
 /* главное свечение под полем поиска */
 .b1 { --blob-a: blob1; --blob-t: 15s; left: calc(50% - 300px); bottom: -330px; width: 600px; height: 600px;

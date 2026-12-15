@@ -208,6 +208,7 @@
     hero.style.setProperty('--p', Math.min(1, Math.max(0, y / (h - 24))).toFixed(3));
     hero.classList.toggle('still', y >= h);
     scrim.classList.toggle('on', y > h - 80);
+    device.classList.toggle('sheet-up', y > h - 80);
   };
   scroller.addEventListener('scroll', () => { if (!heroRaf) heroRaf = requestAnimationFrame(heroSync); }, { passive: true });
 
