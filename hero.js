@@ -1,7 +1,7 @@
 /* Шапка главной: три варианта, фон всех — один WebGL-шейдер меш-градиента.
    Вариант 1 (Figma 918:13046): светлый фон, бирюзовое свечение снизу по центру.
    Вариант 2 (Figma 918:13286): бирюзовый фон, светлые пятна слева и справа.
-   Вариант 3 (Figma 918:14365): тёмный фон, два бирюзовых свечения, текст белый.
+   Вариант 3 (Figma 918:14365, цвета по 964:25733): тёмно-бирюзовый фон, два свечения, текст белый.
    Все пятна сидят в одном «текучем» поле координат (flow): поле медленно закручивается, и пятна вместе
    тянутся, сливаются и меняют форму — поэтому это выглядит как единый меш-градиент, а не набор кругов.
    Координаты — в пикселях макета (ширина 440), свечение варианта 1 привязано к низу шапки.
@@ -55,14 +55,17 @@ float el(vec2 p, vec2 c, vec2 r, float soft) {
   float d = length((p - c) / r);
   return 1. - smoothstep(1. - soft, 1. + soft * .5, d);
 }
-// общее «текучее» поле: два уровня синусоидальных искажений, второй зависит от первого (domain warp)
+// общее «текучее» поле: два уровня синусоидальных искажений, второй зависит от первого (domain warp).
+// Амплитуды крупные — пятна заметно тянутся и меняют форму
 vec2 flow(vec2 p, float t) {
-  vec2 q = vec2(sin(p.y * .012 + t * .40) + sin(p.x * .009 - t * .31 + 1.7),
-                cos(p.x * .011 - t * .35) + cos(p.y * .008 + t * .27 + .6));
-  vec2 r = vec2(sin((p.y + q.y * 40.) * .017 - t * .45 + 2.1),
-                cos((p.x + q.x * 40.) * .015 + t * .39));
-  return p + q * 26. + r * 14.;
+  vec2 q = vec2(sin(p.y * .011 + t * .40) + sin(p.x * .008 - t * .31 + 1.7),
+                cos(p.x * .010 - t * .35) + cos(p.y * .008 + t * .27 + .6));
+  vec2 r = vec2(sin((p.y + q.y * 50.) * .016 - t * .45 + 2.1),
+                cos((p.x + q.x * 50.) * .014 + t * .39));
+  return p + q * 40. + r * 22.;
 }
+// плавная волна 0…1 — для переливания цвета пятен
+float wv(float t, float f, float ph) { return .5 + .5 * sin(t * f + ph); }
 
 // вариант 1: #F2F3F3, свечение #6CE4F3, светлое ядро #B9F8FF, глубина бирюзой бренда #00A8BD
 vec3 v1(vec2 p, float H, float t) {
@@ -71,12 +74,12 @@ vec3 v1(vec2 p, float H, float t) {
   float e = H - 24.;                       // верхний край листа
   vec2 q = flow(p, t);
   vec3 c = SURF;
-  c = mix(c, mix(SURF, CYAN, .55), el(q, vec2(220. + 30. * sin(t * .23), e + 70.), vec2(360., 290.), .65));
-  c = mix(c, CYAN, .95 * el(q, vec2(220. + 40. * sin(t * .19 + 1.), e + 90. + 20. * cos(t * .21)),
-                             vec2(230. + 20. * sin(t * .3), 200.), .6));
-  c = mix(c, mix(CYAN, TEAL, .3), .75 * el(q, vec2(390. + 40. * sin(t * .17 + 2.), e + 10. + 30. * cos(t * .2)), vec2(150., 130.), .7));
-  c = mix(c, AQUA, .9 * el(q, vec2(190. + 70. * sin(t * .26 + 3.), e + 40. + 25. * sin(t * .22)), vec2(130., 120.), .7));
-  c = mix(c, AQUA, .7 * el(q, vec2(30. + 50. * cos(t * .2 + 4.), e + 20.), vec2(160., 120.), .7));
+  c = mix(c, mix(SURF, CYAN, .55), el(q, vec2(220. + 50. * sin(t * .23), e + 70.), vec2(360., 290.), .65));
+  c = mix(c, mix(CYAN, TEAL, .25 * wv(t, .21, 0.)), .95 * el(q, vec2(220. + 70. * sin(t * .19 + 1.), e + 90. + 35. * cos(t * .21)),
+                             vec2(230. + 35. * sin(t * .3), 200.), .6));
+  c = mix(c, mix(CYAN, TEAL, .2 + .35 * wv(t, .17, 1.)), .8 * el(q, vec2(380. + 70. * sin(t * .17 + 2.), e + 10. + 45. * cos(t * .2)), vec2(160., 140.), .7));
+  c = mix(c, AQUA, .95 * el(q, vec2(190. + 120. * sin(t * .26 + 3.), e + 40. + 40. * sin(t * .22)), vec2(130., 120.), .7));
+  c = mix(c, mix(AQUA, CYAN, wv(t, .19, 2.)), .75 * el(q, vec2(40. + 80. * cos(t * .2 + 4.), e + 20. + 30. * sin(t * .18)), vec2(160., 120.), .7));
   return c;
 }
 
@@ -86,29 +89,32 @@ vec3 v2(vec2 p, float H, float t) {
   const vec3 MILK = vec3(.855, .992, .996), DEEP = vec3(.529, .831, .871);
   vec2 q = flow(p, t);
   vec3 c = BASE;
-  c = mix(c, DEEP, .45 * el(q, vec2(240. + 50. * sin(t * .18), 150. + 40. * cos(t * .15)), vec2(130., 110.), .8));
-  c = mix(c, LIGHT, el(q, vec2(55. + 30. * sin(t * .21), 365. + 30. * cos(t * .17)),
-                        vec2(182., 281.) * (1. + .06 * sin(t * .27)), .35));
-  c = mix(c, LIGHT, el(q, vec2(333. + 25. * cos(t * .19 + 1.), 276. + 25. * sin(t * .23)),
-                        vec2(137., 155.) * (1. + .08 * sin(t * .3 + 1.)), .35));
-  c = mix(c, LIGHT, .85 * el(q, vec2(200. + 120. * sin(t * .13 + 2.), 330. + 60. * cos(t * .16)), vec2(90., 80.), .5));
-  c = mix(c, MILK, .55 * el(q, vec2(80. + 40. * sin(t * .2), 190. + 40. * cos(t * .24)), vec2(80., 60.), .8));
+  c = mix(c, DEEP, .65 * el(q, vec2(240. + 90. * sin(t * .18), 150. + 60. * cos(t * .15)), vec2(140., 120.), .8));
+  c = mix(c, mix(LIGHT, MILK, .6 * wv(t, .2, 0.)), el(q, vec2(55. + 50. * sin(t * .21), 365. + 45. * cos(t * .17)),
+                        vec2(182., 281.) * (1. + .1 * sin(t * .27)), .35));
+  c = mix(c, mix(LIGHT, MILK, .6 * wv(t, .23, 2.)), el(q, vec2(333. + 45. * cos(t * .19 + 1.), 276. + 40. * sin(t * .23)),
+                        vec2(137., 155.) * (1. + .12 * sin(t * .3 + 1.)), .35));
+  c = mix(c, LIGHT, .9 * el(q, vec2(200. + 160. * sin(t * .13 + 2.), 330. + 80. * cos(t * .16)), vec2(95., 85.), .5));
+  c = mix(c, mix(DEEP, BASE, .5), .5 * el(q, vec2(340. + 70. * sin(t * .16 + 4.), 420. + 40. * cos(t * .2)), vec2(110., 80.), .8));
+  c = mix(c, MILK, .7 * el(q, vec2(80. + 70. * sin(t * .2), 190. + 60. * cos(t * .24)), vec2(85., 65.), .8));
   return c;
 }
 
-// вариант 3: фон #182323, общий тон #1F5961, свечения #2899AA (в макете plus-lighter), блик #3DB3C3
+// вариант 3 (обновлён по 964:25733): светлее и бирюзовее — тон #207E8B, свечение #25A3B6, низ справа #1D5A61,
+// верх справа #2A595E; блик #3FC0D0
 vec3 v3(vec2 p, float H, float t) {
-  const vec3 DARK = vec3(.094, .137, .137), MID = vec3(.122, .349, .380);
-  const vec3 GLOW = vec3(.157, .600, .667), HI = vec3(.239, .702, .765);
+  const vec3 DARK = vec3(.114, .353, .380), MID = vec3(.125, .494, .545);
+  const vec3 GLOW = vec3(.145, .639, .714), HI = vec3(.247, .753, .816), TOP = vec3(.165, .349, .369);
   vec2 q = flow(p, t);
   vec3 c = DARK;
-  c = mix(c, MID, .9 * el(q, vec2(220. + 40. * sin(t * .15), 220. + 30. * cos(t * .13)), vec2(420., 330.), .7));
-  c = mix(c, GLOW, .95 * el(q, vec2(55. + 35. * sin(t * .21), 311. + 35. * cos(t * .17)),
-                             vec2(182., 290.) * (1. + .07 * sin(t * .27)), .75));
-  c = mix(c, GLOW * .92, .85 * el(q, vec2(285. + 35. * cos(t * .19 + 1.), 220. + 30. * sin(t * .23)),
-                                  vec2(184., 160.) * (1. + .08 * sin(t * .3 + 1.)), .8));
-  c = mix(c, HI, .45 * el(q, vec2(180. + 120. * sin(t * .13 + 2.), 170. + 70. * cos(t * .16)), vec2(90., 80.), .7));
-  c = mix(c, DARK, .45 * el(q, vec2(410. + 40. * sin(t * .18 + 3.), 40. + 30. * cos(t * .2)), vec2(150., 110.), .8));
+  c = mix(c, MID, .95 * el(q, vec2(200. + 60. * sin(t * .15), 210. + 45. * cos(t * .13)), vec2(430., 330.), .7));
+  c = mix(c, mix(GLOW, HI, .5 * wv(t, .19, 0.)), .95 * el(q, vec2(45. + 55. * sin(t * .21), 300. + 50. * cos(t * .17)),
+                             vec2(190., 300.) * (1. + .1 * sin(t * .27)), .75));
+  c = mix(c, mix(GLOW, MID, .3 + .4 * wv(t, .23, 2.)), .85 * el(q, vec2(285. + 60. * cos(t * .19 + 1.), 230. + 45. * sin(t * .23)),
+                                  vec2(184., 150.) * (1. + .12 * sin(t * .3 + 1.)), .8));
+  c = mix(c, HI, .65 * el(q, vec2(180. + 160. * sin(t * .13 + 2.), 170. + 90. * cos(t * .16)), vec2(95., 85.), .7));
+  c = mix(c, TOP, .7 * el(q, vec2(420. + 50. * sin(t * .18 + 3.), 30. + 40. * cos(t * .2)), vec2(170., 120.), .8));
+  c = mix(c, DARK, .6 * el(q, vec2(420. + 40. * cos(t * .14 + 1.), 400. + 30. * sin(t * .17)), vec2(170., 110.), .8));
   return c;
 }
 
@@ -147,6 +153,7 @@ void main() {
   const U = n => gl.getUniformLocation(prog, n), uR = U('R'), uT = U('T'), uA = U('A'), uB = U('B'), uK = U('K');
 
   const SCALE = .5;
+  const SPEED = 1.7; // скорость течения (1 — исходная, медленная)
   let t = 6, last = 0, raf = 0;   // старт не с нуля: в t=0 все синусы в фазе и картинка «плоская»
   const draw = () => { gl.uniform2f(uR, canvas.width, canvas.height); gl.uniform1f(uT, t); gl.uniform1f(uA, A); gl.uniform1f(uB, B); gl.uniform1f(uK, K); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const resize = () => {
@@ -164,7 +171,7 @@ void main() {
       morphing = k < 1; if (!morphing) morphStart = 0;
     }
     if (!live() && !morphing) { last = 0; draw(); return; }
-    if (last && !reduce) t += Math.min(.1, (now - last) / 1000);
+    if (last && !reduce) t += Math.min(.1, (now - last) / 1000) * SPEED;
     last = now;
     draw();
     if (!reduce || morphing) raf = requestAnimationFrame(frame);
