@@ -199,12 +199,17 @@
 
   // teal strip under the system status bar once the hero is scrolled away (real phone only)
   const scroller = $('#mainScroll'), scrim = $('#topScrim');
-  scroller.addEventListener('scroll', () => {
-    scrim.classList.toggle('on', scroller.scrollTop > hero.offsetHeight - 80);
-  }, { passive: true });
-
-  // фон hero анимирован бесконечно — пауза, когда он ушёл из видимости
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => hero.classList.toggle('still', !e.isIntersecting), { root: scroller }).observe(hero);
+  // hero закреплён, лист наезжает шторкой: по прокрутке передаём прогресс --p (0…1) содержимому hero;
+  // когда лист закрыл hero целиком — ставим анимацию фона на паузу (.still)
+  let heroRaf = 0;
+  const heroSync = () => {
+    heroRaf = 0;
+    const y = scroller.scrollTop, h = hero.offsetHeight;
+    hero.style.setProperty('--p', Math.min(1, Math.max(0, y / (h - 24))).toFixed(3));
+    hero.classList.toggle('still', y >= h);
+    scrim.classList.toggle('on', y > h - 80);
+  };
+  scroller.addEventListener('scroll', () => { if (!heroRaf) heroRaf = requestAnimationFrame(heroSync); }, { passive: true });
 
   // ---------- start ----------
   // Opened from the phone's own home screen (installed): the real icon was already tapped → start with the splash.
