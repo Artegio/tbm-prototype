@@ -15,10 +15,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261215-3">
-<link rel="stylesheet" href="orders.css?v=20261215-3">
-<link rel="stylesheet" href="invoices.css?v=20261215-3">
-<link rel="stylesheet" href="goods.css?v=20261215-3">
+<link rel="stylesheet" href="style.css?v=20261215-4">
+<link rel="stylesheet" href="orders.css?v=20261215-4">
+<link rel="stylesheet" href="invoices.css?v=20261215-4">
+<link rel="stylesheet" href="goods.css?v=20261215-4">
 </head>
 <body>
 <div id="device">
@@ -50,7 +50,9 @@
     <div class="scroll" id="mainScroll">
 
       <!-- hero: поиск на анимированном фоне (Figma 918:13046) -->
-      <header class="hero" id="hero">
+      <header class="hero" id="hero" data-variant="1">
+        <!-- вариант 2 (918:13286): бирюзовый фон, меш-градиент на WebGL-шейдере (hero.js); переключение — тап по иконке сообщений -->
+        <div class="hero-v2" aria-hidden="true"><canvas class="hero-gl" id="heroGl"></canvas></div>
         <div class="hero-bg" aria-hidden="true">
           <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
           <span class="blob b4"></span><span class="blob b5"></span>
@@ -61,7 +63,7 @@
             <span class="firm-name">ИП Прохоров А. В. <img src="img/ic/chev-down.svg" alt="" width="10" height="6"></span>
             <span class="firm-city">г. Санкт-Петербург</span>
           </button>
-          <button class="icon-btn" data-todo aria-label="Уведомления"><img src="img/ic/bell-dark.svg" alt="" width="24" height="24"></button>
+          <button class="icon-btn" id="heroSwitch" aria-label="Уведомления (в прототипе — смена варианта шапки)"><img src="img/ic/bell-dark.svg" alt="" width="24" height="24"></button>
         </div>
         <div class="hero-bottom">
           <h1 class="hero-title">Товары, заявки и счета всегда под рукой</h1>
@@ -435,12 +437,13 @@
 
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261215-3"></script>
-<script src="search.js?v=20261215-3"></script>
-<script src="catalog-data.js?v=20261215-3"></script>
-<script src="catalog.js?v=20261215-3"></script>
-<script src="orders.js?v=20261215-3"></script>
-<script src="invoices.js?v=20261215-3"></script>
-<script src="goods.js?v=20261215-3"></script>
+<script src="app.js?v=20261215-4"></script>
+<script src="search.js?v=20261215-4"></script>
+<script src="catalog-data.js?v=20261215-4"></script>
+<script src="catalog.js?v=20261215-4"></script>
+<script src="orders.js?v=20261215-4"></script>
+<script src="invoices.js?v=20261215-4"></script>
+<script src="goods.js?v=20261215-4"></script>
+<script src="hero.js?v=20261215-4"></script>
 </body>
 </html>

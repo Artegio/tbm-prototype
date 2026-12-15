@@ -24,7 +24,8 @@
   --teal: #00A8BD;
   --teal-dark: #008AA1;
   --teal-light: #D9F2F5;
-  --teal-soft: #E8F7F9; /* фон баннера калькуляторов (891:19953) */
+  --teal-soft: #E8F7F9;
+  --hero-teal: #9CE0E8; /* фон шапки главной, вариант 2 (918:13286) */ /* фон баннера калькуляторов (891:19953) */
   --orange: #FC541E;
   --beige: #C0B490;
   --beige-light: #D6CAA4; /* фон шапки категории (771:9715) */
@@ -128,8 +129,9 @@ p, h1, h2 { font-weight: inherit; }
   position: sticky; top: 0; z-index: 0; overflow: hidden;
   background: var(--surface); color: var(--ink);
 }
+.hero-bg, .hero-v2 { position: absolute; inset: 0; overflow: hidden; transition: opacity var(--t-screen) var(--ease-out); }
 .hero-bg {
-  position: absolute; inset: 0; overflow: hidden;
+  background-color: var(--surface);
   background-image:
     linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px),
     linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
@@ -178,7 +180,20 @@ p, h1, h2 { font-weight: inherit; }
   50%  { transform: translate(-150px, -40px) rotate(-30deg) scale(1.3, .8); }
   100% { transform: translate(110px, -70px) rotate(20deg) scale(.9, 1.2); }
 }
-.hero.still .blob, #device:not([data-screen="main"]) .blob { animation-play-state: paused; }
+.hero.still .blob, #device:not([data-screen="main"]) .blob, .hero[data-variant="2"] .blob { animation-play-state: paused; }
+
+/* вариант 2: шейдер под сеткой (сетка здесь поверх пятен и вдвое бледнее — 15 % белого) */
+.hero-v2 { opacity: 0; background: var(--hero-teal); }
+.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-v2::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, .15) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, .15) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: 20px 20px;
+}
+.hero[data-variant="2"] .hero-v2 { opacity: 1; }
+.hero[data-variant="2"] .hero-bg { opacity: 0; }
 
 /* содержимое hero уходит под шторку: чуть уменьшается и гаснет, --p (0…1) ставит app.js по прокрутке */
 /* высота hero — по содержимому (на 440 px = top + 335, как в макете); на узких экранах заголовок может
@@ -211,7 +226,7 @@ p, h1, h2 { font-weight: inherit; }
 .search--hero img { flex: none; }
 
 /* content: белый лист наезжает на hero на 24 px */
-.content { position: relative; z-index: 1; margin-top: -24px; border-radius: 24px 24px 0 0; background: var(--white); padding: 36px var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 40px; }
+.content { position: relative; z-index: 1; margin-top: -24px; border-radius: 24px 24px 0 0; background: var(--white); padding: 24px var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 40px; }
 .block { display: flex; flex-direction: column; gap: 16px; }
 .block-head { display: flex; justify-content: space-between; align-items: center; }
 .count { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1; letter-spacing: -.32px; }
