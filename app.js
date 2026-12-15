@@ -203,6 +203,9 @@
     scrim.classList.toggle('on', scroller.scrollTop > hero.offsetHeight - 80);
   }, { passive: true });
 
+  // фон hero анимирован бесконечно — пауза, когда он ушёл из видимости
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => hero.classList.toggle('still', !e.isIntersecting), { root: scroller }).observe(hero);
+
   // ---------- start ----------
   // Opened from the phone's own home screen (installed): the real icon was already tapped → start with the splash.
   // Opened by link: start with the mock home screen.

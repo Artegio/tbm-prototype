@@ -120,25 +120,72 @@ p, h1, h2 { font-weight: inherit; }
 .t16 { font-size: 16px; line-height: 1; letter-spacing: -.32px; }
 .h1 { font-size: 28px; line-height: 1; letter-spacing: -.84px; font-weight: 800; }
 
-/* hero */
+/* hero (918:13046): светлый фон, сетка 40 px и «меш-градиент» из цветных пятен, которые медленно плавают.
+   Пятна — radial-gradient без filter: blur, анимируем только transform (дёшево для GPU).
+   Бесконечная анимация — исключение по просьбе дизайнера; ставится на паузу, когда hero не виден. */
 .hero {
-  position: relative; height: calc(var(--top) + 463px); overflow: hidden; border-radius: 0 0 24px 24px;
-  background: var(--beige); color: var(--white); display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative; height: calc(var(--top) + 335px); overflow: hidden;
+  background: var(--surface); color: var(--ink);
 }
-.hero-bg { position: absolute; inset: 0; }
-.hero-teal { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--teal-dark); }
-.hero-photo { position: absolute; left: calc(50% - 262px); bottom: 1px; width: 572.8px; height: 538px; object-fit: contain; }
-.hero-progress { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--top) - 2px); display: flex; gap: 7px; }
-.hero-progress i { flex: 1; height: 2px; background: rgba(255, 255, 255, .4); position: relative; overflow: hidden; }
-.hero-progress i::after { content: ""; position: absolute; inset: 0; background: var(--white); transform: scaleX(0); transform-origin: 0 50%; }
-.hero-progress i.on::after { animation: storyFill 6s linear infinite; }
-@keyframes storyFill { to { transform: scaleX(1); } }
-.hero-top { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--top) + 14px); display: flex; justify-content: space-between; align-items: center; }
-.firm { display: flex; flex-direction: column; gap: 4px; color: var(--white); font-size: 16px; line-height: 1; letter-spacing: -.32px; }
+.hero-bg {
+  position: absolute; inset: 0; overflow: hidden;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, .3) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, .3) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: 20px 20px;
+}
+.blob { position: absolute; border-radius: 50%; will-change: transform; animation: var(--blob-a) var(--blob-t) ease-in-out infinite alternate; }
+/* главное свечение под полем поиска */
+.b1 { --blob-a: blob1; --blob-t: 15s; left: calc(50% - 300px); bottom: -330px; width: 600px; height: 600px;
+  background: radial-gradient(closest-side, #6CE4F3 0%, rgba(108, 228, 243, .75) 35%, rgba(108, 228, 243, 0) 100%); }
+/* яркое светлое ядро, складывается со светом (plus-lighter в Figma) */
+.b2 { --blob-a: blob2; --blob-t: 11s; left: calc(50% - 150px); bottom: -250px; width: 300px; height: 420px;
+  background: radial-gradient(closest-side, rgba(185, 248, 255, .9), rgba(185, 248, 255, 0));
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+/* бирюза бренда — глубина справа */
+.b3 { --blob-a: blob3; --blob-t: 18s; right: -190px; bottom: -160px; width: 420px; height: 340px;
+  background: radial-gradient(closest-side, rgba(0, 168, 189, .45), rgba(0, 168, 189, 0)); }
+/* светлая аква слева */
+.b4 { --blob-a: blob4; --blob-t: 13s; left: -170px; bottom: -120px; width: 380px; height: 300px;
+  background: radial-gradient(closest-side, rgba(167, 246, 255, .8), rgba(167, 246, 255, 0)); }
+/* белое пятно «размывает» цвет, отсюда перетекание */
+.b5 { --blob-a: blob5; --blob-t: 20s; left: calc(50% - 40px); bottom: -60px; width: 260px; height: 200px;
+  background: radial-gradient(closest-side, rgba(242, 243, 243, .85), rgba(242, 243, 243, 0)); }
+@keyframes blob1 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  33%  { transform: translate(-46px, -26px) rotate(18deg) scale(1.12, .9); }
+  66%  { transform: translate(38px, -12px) rotate(-12deg) scale(.94, 1.08); }
+  100% { transform: translate(14px, -40px) rotate(8deg) scale(1.06, .96); }
+}
+@keyframes blob2 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(70px, -36px) rotate(35deg) scale(1.15, .85); }
+  100% { transform: translate(-80px, -20px) rotate(-25deg) scale(.9, 1.1); }
+}
+@keyframes blob3 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(-90px, -60px) rotate(-20deg) scale(1.2, .9); }
+  100% { transform: translate(-30px, -110px) rotate(15deg) scale(.95, 1.15); }
+}
+@keyframes blob4 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(110px, -50px) rotate(25deg) scale(1.1, .9); }
+  100% { transform: translate(60px, -100px) rotate(-10deg) scale(.9, 1.2); }
+}
+@keyframes blob5 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(-150px, -40px) rotate(-30deg) scale(1.3, .8); }
+  100% { transform: translate(110px, -70px) rotate(20deg) scale(.9, 1.2); }
+}
+.hero.still .blob, #device:not([data-screen="main"]) .blob { animation-play-state: paused; }
+
+.hero-top { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--top) + 10px); display: flex; justify-content: space-between; align-items: flex-start; }
+.firm { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--ink); font-size: 16px; line-height: 1; letter-spacing: -.32px; }
 .firm-name { display: flex; align-items: center; gap: 7px; }
+.firm-city { opacity: .4; }
 .icon-btn { width: 24px; height: 24px; }
-.hero-bottom { position: relative; padding: 0 var(--pad) 24px; display: flex; flex-direction: column; gap: 24px; }
-.hero-title { font-size: 28px; line-height: 1; letter-spacing: -.84px; font-weight: 800; }
+.hero-bottom { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--top) + 143px); display: flex; flex-direction: column; gap: 20px; }
+.hero-title { font-size: 30px; line-height: 1; letter-spacing: -.9px; font-weight: 800; }
 .search {
   /* как поле на экране поиска: плюс слева, за ним плейсхолдер */
   position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
@@ -148,9 +195,13 @@ p, h1, h2 { font-weight: inherit; }
 .search-ph { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search-plus { position: relative; width: 24px; height: 24px; flex: none; }
 .search-plus .rings { position: absolute; left: -19px; top: -19px; }
+/* поле на главной (918:13092): полупрозрачное, лупа справа */
+.search--hero { justify-content: space-between; height: 56px; padding: 16px 20px 16px 16px; background: rgba(255, 255, 255, .8); border-color: var(--white); }
+.search--hero .search-ph { color: var(--ink); opacity: .3; }
+.search--hero img { flex: none; }
 
-/* content */
-.content { padding: 32px var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 40px; }
+/* content: белый лист наезжает на hero на 24 px */
+.content { position: relative; z-index: 1; margin-top: -24px; border-radius: 24px 24px 0 0; background: var(--white); padding: 36px var(--pad) calc(150px + var(--sab)); display: flex; flex-direction: column; gap: 40px; }
 .block { display: flex; flex-direction: column; gap: 16px; }
 .block-head { display: flex; justify-content: space-between; align-items: center; }
 .count { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1; letter-spacing: -.32px; }
@@ -300,7 +351,7 @@ p, h1, h2 { font-weight: inherit; }
 .sn-a:active { opacity: .45; transition-duration: 0s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-progress i.on::after { animation: none; }
+  .blob { animation: none; }
 }
 
 
