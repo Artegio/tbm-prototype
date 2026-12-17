@@ -1,4 +1,4 @@
-// ТБМ Онлайн — веб-прототип: домашний экран телефона → сплэш → главная.
+// ТБМ Онлайн — веб-прототип: домашний экран телефона → сплэш → вход → главная.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,7 +9,7 @@
     OUT: css.getPropertyValue('--ease').trim(),
     T_SCREEN: duration('screen'), T_SLOW: duration('slow'), T_BASE: duration('base'), T_FAST: duration('fast')
   };
-  const screens = { home: $('#home'), splash: $('#splash'), main: $('#main') };
+  const screens = { home: $('#home'), splash: $('#splash'), login: $('#login'), main: $('#main') };
   const standalone = matchMedia('(display-mode: standalone)').matches ||
                      matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   const desktop = () => matchMedia('(min-width: 600px) and (hover: hover)').matches;
@@ -64,7 +64,7 @@
     show('home');
   }
 
-  // Splash grows out of the app icon, plays the logo animation, then hands over to the main screen
+  // Splash grows out of the app icon, plays the logo animation, then hands over to login
   function openApp(fromIcon) {
     clearTimers(); resetSplash();
     const s = screens.splash, logo = $('#logo');
@@ -88,19 +88,34 @@
       logo.hidden = false;
     }, delay);
     // Last letter settles at 1570 ms. Hold the complete logo briefly.
-    later(enterMain, delay + 1570 + 380);
+    later(enterLogin, delay + 1570 + 380);
+  }
+
+  function enterLogin() {
+    clearTimers();
+    show('login');
+    resetSplash();
+    if (!standalone) history.pushState({ s: 'login' }, '');
   }
 
   function enterMain() {
+    show('main');
     $('#mainScroll').scrollTop = 0;
-    screens.main.classList.add('on', 'entering');
-    device.dataset.screen = 'main';
-    later(() => { screens.splash.classList.remove('on'); screens.main.classList.remove('entering'); resetSplash(); }, motion.T_SCREEN);
-    if (!standalone) history.pushState({ s: 'main' }, '');
+    screens.main.classList.add('entering');
+    later(() => screens.main.classList.remove('entering'), motion.T_SCREEN);
+    if (!standalone) {
+      if (history.state?.s === 'city') history.replaceState({ s: 'main' }, '');
+      else history.pushState({ s: 'main' }, '');
+    }
   }
 
   $('#appIcon').addEventListener('click', () => openApp(true));
-  addEventListener('popstate', () => { if (window.TBM?.eatPop || document.querySelector('#sash:not([hidden])')) return; if (device.dataset.screen === 'main') goHome(); });
+  addEventListener('popstate', () => {
+    if (window.TBM?.eatPop || document.querySelector('#sash:not([hidden])')) return;
+    if (device.dataset.screen === 'login' && history.state?.s === 'login') return;
+    if (device.dataset.screen === 'main' && history.state?.s === 'login') show('login');
+    else if (['main', 'login'].includes(device.dataset.screen)) goHome();
+  });
 
   // ---------- main screen interactions ----------
   // iOS Safari включает :active (отклик на нажатие) только если на странице есть touchstart-обработчик
@@ -184,11 +199,11 @@
   // everything not built yet
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-todo]');
-    if (t && ['main', 'search', 'catalog', 'orders', 'invoices', 'goods'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
+    if (t && ['login', 'main', 'search', 'catalog', 'orders', 'invoices', 'goods'].includes(device.dataset.screen)) toast(t.dataset.todo || 'Этот экран соберём в следующей итерации');
   });
 
   // то, что нужно модулю поиска (search.js)
-  window.TBM = { motion, mountCalculators, cartBadge, device, toast, desktop, standalone, bump, screens, eatPop: false };
+  window.TBM = { enterMain, enterLogin, motion, mountCalculators, cartBadge, device, toast, desktop, standalone, bump, screens, eatPop: false };
 
   // long press on the hero → back to the phone home screen (handy in full-screen mode, where there is no reload)
   let lp;

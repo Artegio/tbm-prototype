@@ -15,11 +15,12 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261215-10">
-<link rel="stylesheet" href="orders.css?v=20261215-10">
-<link rel="stylesheet" href="invoices.css?v=20261215-10">
-<link rel="stylesheet" href="goods.css?v=20261215-10">
-<link rel="stylesheet" href="sash.css?v=20261215-10">
+<link rel="stylesheet" href="style.css?v=20261217-1">
+<link rel="stylesheet" href="orders.css?v=20261217-1">
+<link rel="stylesheet" href="invoices.css?v=20261217-1">
+<link rel="stylesheet" href="goods.css?v=20261217-1">
+<link rel="stylesheet" href="sash.css?v=20261217-1">
+<link rel="stylesheet" href="auth.css?v=20261217-1">
 </head>
 <body>
 <div id="device">
@@ -44,6 +45,39 @@
   <!-- 2. Splash -->
   <section class="screen" id="splash">
     <img class="logo" id="logo" alt="ТБМ" hidden>
+  </section>
+
+  <section class="screen" id="login" aria-label="Вход">
+    <div class="login-page">
+      <header><button data-todo><img src="img/auth/flag.svg" alt="">Россия</button></header>
+      <div class="login-form">
+        <h1>Вход</h1>
+        <label>Email или логин<input value="sokolov@profmontazh.ru" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <div class="login-password">
+          <label>Пароль<input id="loginPass" type="password" value="demo123456" autocomplete="off"></label>
+          <button id="showPass" aria-label="Показать пароль" aria-pressed="false"><img src="img/auth/eye.svg" alt=""></button>
+        </div>
+        <button class="login-link" data-todo>Забыли пароль?</button>
+      </div>
+      <footer>
+        <button class="btn-main" id="signIn">Войти</button>
+        <button class="btn-main register" data-todo>Зарегистрироваться</button>
+        <button class="login-link" id="guest" aria-haspopup="dialog" aria-controls="citySheet">Войти без авторизации</button>
+      </footer>
+    </div>
+    <div class="sheet-wrap" id="citySheet" hidden>
+      <button class="sheet-dim" aria-label="Закрыть выбор города"></button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cityTitle" tabindex="-1">
+        <h2 id="cityTitle">Выберите ближайший к вам город</h2>
+        <div class="city-search">
+          <img src="img/auth/search.svg" alt="">
+          <input id="cityQuery" placeholder="Найти город" aria-label="Найти город" enterkeyhint="search" autocomplete="off">
+          <button id="cityClear" aria-label="Очистить поиск" hidden><img src="img/auth/clear.svg" alt=""></button>
+        </div>
+        <div id="cityList"></div>
+        <button class="btn-main" id="cityContinue" disabled>Продолжить</button>
+      </div>
+    </div>
   </section>
 
   <!-- 3. Main («Главная · целиком») -->
@@ -439,14 +473,15 @@
 
   <div class="snackbar" id="snack" role="status"><span class="sn-t"></span><button type="button" class="sn-a" hidden></button></div>
 </div>
-<script src="app.js?v=20261215-10"></script>
-<script src="sash.js?v=20261215-10"></script>
-<script src="search.js?v=20261215-10"></script>
-<script src="catalog-data.js?v=20261215-10"></script>
-<script src="catalog.js?v=20261215-10"></script>
-<script src="orders.js?v=20261215-10"></script>
-<script src="invoices.js?v=20261215-10"></script>
-<script src="goods.js?v=20261215-10"></script>
-<script src="hero.js?v=20261215-10"></script>
+<script src="app.js?v=20261217-1"></script>
+<script src="auth.js?v=20261217-1"></script>
+<script src="sash.js?v=20261217-1"></script>
+<script src="search.js?v=20261217-1"></script>
+<script src="catalog-data.js?v=20261217-1"></script>
+<script src="catalog.js?v=20261217-1"></script>
+<script src="orders.js?v=20261217-1"></script>
+<script src="invoices.js?v=20261217-1"></script>
+<script src="goods.js?v=20261217-1"></script>
+<script src="hero.js?v=20261217-1"></script>
 </body>
 </html>
